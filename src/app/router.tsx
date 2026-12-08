@@ -1,7 +1,13 @@
 import { createBrowserRouter, Navigate } from 'react-router'
 import { AppShell } from '@/app/app-shell'
 import { AuthLayout } from '@/app/auth-layout'
-import { GuestOnly, RequireAuth } from '@/app/route-guards'
+import {
+  GuestOnly,
+  RequireAuth,
+  RequireMustChangePassword,
+  RequirePasswordChanged,
+} from '@/app/route-guards'
+import { ChangePasswordPage } from '@/pages/change-password-page'
 import { DataViewPage } from '@/pages/data-view-page'
 import { DatePickerPage } from '@/pages/date-picker-page'
 import { DropdownPage } from '@/pages/dropdown-page'
@@ -23,13 +29,29 @@ export const router = createBrowserRouter([
     element: <RequireAuth />,
     children: [
       {
-        element: <AppShell />,
+        element: <RequireMustChangePassword />,
         children: [
-          { path: '/', element: <HomePage /> },
-          { path: '/users', element: <UsersPage /> },
-          { path: '/dev/data-view', element: <DataViewPage /> },
-          { path: '/dev/dropdown', element: <DropdownPage /> },
-          { path: '/dev/date-picker', element: <DatePickerPage /> },
+          {
+            element: <AuthLayout />,
+            children: [
+              { path: '/change-password', element: <ChangePasswordPage /> },
+            ],
+          },
+        ],
+      },
+      {
+        element: <RequirePasswordChanged />,
+        children: [
+          {
+            element: <AppShell />,
+            children: [
+              { path: '/', element: <HomePage /> },
+              { path: '/users', element: <UsersPage /> },
+              { path: '/dev/data-view', element: <DataViewPage /> },
+              { path: '/dev/dropdown', element: <DropdownPage /> },
+              { path: '/dev/date-picker', element: <DatePickerPage /> },
+            ],
+          },
         ],
       },
     ],

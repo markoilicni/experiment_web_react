@@ -60,3 +60,4 @@ export {
   useIssueTemporaryPassword,
   useTemporaryPasswordQuery,
 } from '@/features/users/use-temporary-password'
+export { UserTemporaryPasswordPanel } from '@/features/users/temporary-password'
