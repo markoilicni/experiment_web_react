@@ -3,6 +3,7 @@ import Dialog from '@mui/material/Dialog'
 import DialogActions from '@mui/material/DialogActions'
 import DialogContent from '@mui/material/DialogContent'
 import DialogTitle from '@mui/material/DialogTitle'
+import { TopicCommentsThread } from '@/features/comments'
 import type { Topic } from '@/features/topics/topics-types'
 
 type ViewTopicDialogProps = {
@@ -13,7 +14,7 @@ type ViewTopicDialogProps = {
 }
 
 /**
- * Read-only dialog of a topic's admin list fields.
+ * Read-only dialog of a topic's admin fields plus its comments thread.
  * @param props - The topic to show and close handler.
  * @returns The view dialog.
  */
@@ -26,20 +27,23 @@ export function ViewTopicDialog({ topic, onClose }: ViewTopicDialogProps) {
       <DialogTitle>Topic</DialogTitle>
       <DialogContent>
         {topic ? (
-          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 py-2 text-sm">
-            <dt className="font-medium text-slate-600">Name</dt>
-            <dd>{topic.name}</dd>
-            <dt className="font-medium text-slate-600">Description</dt>
-            <dd>{topic.description ?? ''}</dd>
-            <dt className="font-medium text-slate-600">Level</dt>
-            <dd>{topic.level}</dd>
-            <dt className="font-medium text-slate-600">PDP topic</dt>
-            <dd>{topic.isPdp ? 'Yes' : 'No'}</dd>
-            <dt className="font-medium text-slate-600">Needs content update</dt>
-            <dd>{topic.needsContentUpdate ? 'Yes' : 'No'}</dd>
-            <dt className="font-medium text-slate-600">Content update note</dt>
-            <dd>{topic.contentUpdateNote ?? ''}</dd>
-          </dl>
+          <div className="flex flex-col gap-4">
+            <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 py-2 text-sm">
+              <dt className="font-medium text-slate-600">Name</dt>
+              <dd>{topic.name}</dd>
+              <dt className="font-medium text-slate-600">Description</dt>
+              <dd>{topic.description ?? ''}</dd>
+              <dt className="font-medium text-slate-600">Level</dt>
+              <dd>{topic.level}</dd>
+              <dt className="font-medium text-slate-600">PDP topic</dt>
+              <dd>{topic.isPdp ? 'Yes' : 'No'}</dd>
+              <dt className="font-medium text-slate-600">Needs content update</dt>
+              <dd>{topic.needsContentUpdate ? 'Yes' : 'No'}</dd>
+              <dt className="font-medium text-slate-600">Content update note</dt>
+              <dd>{topic.contentUpdateNote ?? ''}</dd>
+            </dl>
+            <TopicCommentsThread topicId={topic.id} />
+          </div>
         ) : null}
       </DialogContent>
       <DialogActions>
