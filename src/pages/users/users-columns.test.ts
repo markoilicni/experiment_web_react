@@ -57,6 +57,7 @@ describe('usersColumns', () => {
       'role',
       'manager',
       'pdp',
+      'mainDiscipline',
     ])
     expect(superColumnIds).toEqual([...userColumnIds, 'active'])
   })

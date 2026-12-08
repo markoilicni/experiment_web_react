@@ -1,3 +1,4 @@
+import AccountTreeOutlinedIcon from '@mui/icons-material/AccountTreeOutlined'
 import PersonOffOutlinedIcon from '@mui/icons-material/PersonOffOutlined'
 import RestartAltIcon from '@mui/icons-material/RestartAlt'
 import CircularProgress from '@mui/material/CircularProgress'
@@ -5,6 +6,10 @@ import Typography from '@mui/material/Typography'
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useSessionStore } from '@/features/auth/session-store'
+import {
+  canManageUserDisciplines,
+  ManageUserDisciplinesDialog,
+} from '@/features/user-disciplines'
 import {
   ActivateUserDialog,
   CreateUserEntry,
@@ -77,6 +82,8 @@ export function UsersPage() {
   const [activatedUser, setActivatedUser] = useState<User | null>(null)
   // Row opened in the delete dialog.
   const [deletedUser, setDeletedUser] = useState<User | null>(null)
+  // Row opened in the manage-disciplines dialog.
+  const [disciplinesUser, setDisciplinesUser] = useState<User | null>(null)
 
   // List request built from the controlled view state.
   const listParams = toUsersListParams(
@@ -182,6 +189,14 @@ export function UsersPage() {
             },
             custom: [
               {
+                id: 'disciplines',
+                label: 'Disciplines',
+                icon: <AccountTreeOutlinedIcon fontSize="small" />,
+                permission: (user) =>
+                  canManageUserDisciplines(sessionUser, user, managerTreeIds),
+                onClick: (user) => setDisciplinesUser(user),
+              },
+              {
                 id: 'deactivate',
                 label: 'Mark inactive',
                 icon: <PersonOffOutlinedIcon fontSize="small" />,
@@ -227,6 +242,10 @@ export function UsersPage() {
       <DeleteUserDialog
         user={deletedUser}
         onClose={() => setDeletedUser(null)}
+      />
+      <ManageUserDisciplinesDialog
+        user={disciplinesUser}
+        onClose={() => setDisciplinesUser(null)}
       />
     </div>
   )
