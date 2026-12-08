@@ -3,7 +3,7 @@ import type { DataViewColumn } from '@/shared/data-view'
 
 /**
  * Columns for the shared topics admin table under one topic group.
- * @returns Name, description, level, and isPdp columns.
+ * @returns Name, description, level, isPdp, and needs-update columns.
  */
 export function topicsColumns(): DataViewColumn<Topic>[] {
   return [
@@ -32,6 +32,13 @@ export function topicsColumns(): DataViewColumn<Topic>[] {
       sortable: true,
       sortValue: (row) => (row.isPdp ? 1 : 0),
       cell: (row) => (row.isPdp ? 'Yes' : 'No'),
+    },
+    {
+      id: 'needsContentUpdate',
+      header: 'Needs update',
+      sortable: true,
+      sortValue: (row) => (row.needsContentUpdate ? 1 : 0),
+      cell: (row) => (row.needsContentUpdate ? 'Yes' : 'No'),
     },
   ]
 }

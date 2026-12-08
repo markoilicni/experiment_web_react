@@ -6,7 +6,7 @@ import FormControlLabel from '@mui/material/FormControlLabel'
 import MenuItem from '@mui/material/MenuItem'
 import TextField from '@mui/material/TextField'
 import { useState } from 'react'
-import { Controller, useForm } from 'react-hook-form'
+import { Controller, useForm, useWatch } from 'react-hook-form'
 import { TOPIC_LEVELS } from '@/features/topics/topic-levels'
 import {
   topicSchema,
@@ -21,19 +21,23 @@ type TopicFormProps = {
   onClose: () => void
   /**
    * Saves the form. Rejects with an error the form can show.
-   * @param values - Name, description, level, and isPdp from the fields.
+   * @param values - Values from the fields that are enabled for this role.
    */
   onSubmit: (values: TopicFormValues) => Promise<void>
   /** Idle label on the primary button. */
   submitLabel: string
   /** Pending label on the primary button. */
   pendingLabel: string
+  /** When true, name/description/level/isPdp are editable. */
+  allowCatalogFields?: boolean
+  /** When true, needsContentUpdate and contentUpdateNote are shown. */
+  allowContentFlags?: boolean
 }
 
 /**
- * Shared name, description, level, and isPdp fields for create and edit topics.
- * Content JSON is out of scope for this form.
- * @param props - Defaults, close handler, and submit callback.
+ * Shared topic fields for create and edit.
+ * Catalog fields and content-update flags can be enabled independently by role.
+ * @param props - Defaults, field gates, close handler, and submit callback.
  * @returns The form controls.
  */
 export function TopicForm({
@@ -42,6 +46,8 @@ export function TopicForm({
   onSubmit,
   submitLabel,
   pendingLabel,
+  allowCatalogFields = true,
+  allowContentFlags = false,
 }: TopicFormProps) {
   // API or unexpected error shown above the fields.
   const [formError, setFormError] = useState<string | null>(null)
@@ -55,6 +61,11 @@ export function TopicForm({
   } = useForm<TopicFormValues>({
     resolver: zodResolver(topicSchema),
     defaultValues,
+  })
+  // Drives whether the note field is enabled while editing content flags.
+  const needsContentUpdate = useWatch({
+    control,
+    name: 'needsContentUpdate',
   })
 
   /**
@@ -84,57 +95,94 @@ export function TopicForm({
       noValidate
     >
       {formError ? <Alert severity="error">{formError}</Alert> : null}
-      <TextField
-        label="Name"
-        error={Boolean(errors.name)}
-        helperText={errors.name?.message}
-        slotProps={{ htmlInput: register('name') }}
-      />
-      <TextField
-        label="Description"
-        multiline
-        minRows={3}
-        error={Boolean(errors.description)}
-        helperText={errors.description?.message ?? 'Optional'}
-        slotProps={{ htmlInput: register('description') }}
-      />
-      <Controller
-        name="level"
-        control={control}
-        render={({ field }) => (
+      {allowCatalogFields ? (
+        <>
           <TextField
-            select
-            label="Level"
-            error={Boolean(errors.level)}
-            helperText={errors.level?.message ?? 'Required, 1–7'}
-            value={field.value === undefined ? '' : field.value}
-            onChange={(event) => field.onChange(Number(event.target.value))}
-            onBlur={field.onBlur}
-            inputRef={field.ref}
-          >
-            {TOPIC_LEVELS.map((level) => (
-              <MenuItem key={level} value={level}>
-                {level}
-              </MenuItem>
-            ))}
-          </TextField>
-        )}
-      />
-      <Controller
-        name="isPdp"
-        control={control}
-        render={({ field }) => (
-          <FormControlLabel
-            control={
-              <Checkbox
-                checked={field.value}
-                onChange={(event) => field.onChange(event.target.checked)}
-              />
-            }
-            label="PDP topic"
+            label="Name"
+            error={Boolean(errors.name)}
+            helperText={errors.name?.message}
+            slotProps={{ htmlInput: register('name') }}
           />
-        )}
-      />
+          <TextField
+            label="Description"
+            multiline
+            minRows={3}
+            error={Boolean(errors.description)}
+            helperText={errors.description?.message ?? 'Optional'}
+            slotProps={{ htmlInput: register('description') }}
+          />
+          <Controller
+            name="level"
+            control={control}
+            render={({ field }) => (
+              <TextField
+                select
+                label="Level"
+                error={Boolean(errors.level)}
+                helperText={errors.level?.message ?? 'Required, 1–7'}
+                value={field.value === undefined ? '' : field.value}
+                onChange={(event) => field.onChange(Number(event.target.value))}
+                onBlur={field.onBlur}
+                inputRef={field.ref}
+              >
+                {TOPIC_LEVELS.map((level) => (
+                  <MenuItem key={level} value={level}>
+                    {level}
+                  </MenuItem>
+                ))}
+              </TextField>
+            )}
+          />
+          <Controller
+            name="isPdp"
+            control={control}
+            render={({ field }) => (
+              <FormControlLabel
+                control={
+                  <Checkbox
+                    checked={field.value}
+                    onChange={(event) => field.onChange(event.target.checked)}
+                  />
+                }
+                label="PDP topic"
+              />
+            )}
+          />
+        </>
+      ) : null}
+      {allowContentFlags ? (
+        <>
+          <Controller
+            name="needsContentUpdate"
+            control={control}
+            render={({ field }) => (
+              <FormControlLabel
+                control={
+                  <Checkbox
+                    checked={field.value}
+                    onChange={(event) => field.onChange(event.target.checked)}
+                  />
+                }
+                label="Needs content update"
+              />
+            )}
+          />
+          <TextField
+            label="Content update note"
+            multiline
+            minRows={2}
+            disabled={!needsContentUpdate}
+            error={Boolean(errors.contentUpdateNote)}
+            helperText={
+              errors.contentUpdateNote?.message ??
+              (needsContentUpdate
+                ? 'Describe what should change'
+                : 'Cleared when the flag is off')
+            }
+            slotProps={{ htmlInput: register('contentUpdateNote') }}
+          />
+        </>
+      ) : null}
       <div className="flex justify-end gap-2">
         <Button type="button" onClick={onClose} disabled={pending}>
           Cancel

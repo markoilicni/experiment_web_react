@@ -22,12 +22,14 @@ export type CreateTopicInput = {
   content?: unknown
 }
 
-/** Body for `PATCH /api/v1/topics/:id` catalog fields used by this admin UI. */
+/** Body for `PATCH /api/v1/topics/:id` fields used by this admin UI. */
 export type UpdateTopicInput = {
   name?: string
   description?: string | null
   level?: number
   isPdp?: boolean
+  needsContentUpdate?: boolean
+  contentUpdateNote?: string | null
 }
 
 /** Identifies the topic and the patch to send. */

@@ -7,70 +7,82 @@ import {
   topicSchema,
 } from '@/features/topics/topic-schema'
 
+/** Valid catalog + flag defaults used across schema tests. */
+const baseValues = {
+  name: 'Closures',
+  description: '',
+  level: 3,
+  isPdp: true,
+  needsContentUpdate: false,
+  contentUpdateNote: '',
+}
+
 describe('topicSchema', () => {
   it('requires a non-blank name and level 1–7', () => {
     expect(
-      topicSchema.safeParse({
-        name: '  ',
-        description: '',
-        level: 3,
-        isPdp: false,
-      }).success,
+      topicSchema.safeParse({ ...baseValues, name: '  ' }).success,
     ).toBe(false)
     expect(
-      topicSchema.safeParse({
-        name: 'Closures',
-        description: '',
-        level: 0,
-        isPdp: false,
-      }).success,
+      topicSchema.safeParse({ ...baseValues, level: 0 }).success,
     ).toBe(false)
     expect(
-      topicSchema.safeParse({
-        name: 'Closures',
-        description: '',
-        level: 8,
-        isPdp: false,
-      }).success,
+      topicSchema.safeParse({ ...baseValues, level: 8 }).success,
     ).toBe(false)
-    expect(
-      topicSchema.safeParse({
-        name: 'Closures',
-        description: '',
-        level: 3,
-        isPdp: true,
-      }).success,
-    ).toBe(true)
+    expect(topicSchema.safeParse(baseValues).success).toBe(true)
   })
 })
 
 describe('toCreateTopicInput', () => {
-  it('omits a blank description and keeps level and isPdp', () => {
+  it('omits a blank description and does not send content flags', () => {
     expect(
       toCreateTopicInput({
+        ...baseValues,
         name: ' Closures ',
         description: '  ',
-        level: 3,
-        isPdp: true,
+        needsContentUpdate: true,
+        contentUpdateNote: 'refresh',
       }),
     ).toEqual({ name: 'Closures', level: 3, isPdp: true })
   })
 })
 
 describe('toUpdateTopicInput', () => {
-  it('sends null when description is cleared', () => {
+  it('sends null description when cleared and includes content flags', () => {
     expect(
-      toUpdateTopicInput({
-        name: 'Closures',
-        description: '  ',
-        level: 2,
-        isPdp: false,
-      }),
+      toUpdateTopicInput(
+        {
+          ...baseValues,
+          description: '  ',
+          isPdp: false,
+          level: 2,
+          needsContentUpdate: true,
+          contentUpdateNote: ' Refresh examples ',
+        },
+        { includeCatalogFields: true, includeContentFlags: true },
+      ),
     ).toEqual({
       name: 'Closures',
       description: null,
       level: 2,
       isPdp: false,
+      needsContentUpdate: true,
+      contentUpdateNote: 'Refresh examples',
+    })
+  })
+
+  it('clears the note when the flag is off and can send flags alone', () => {
+    expect(
+      toUpdateTopicInput(
+        {
+          ...baseValues,
+          needsContentUpdate: false,
+          contentUpdateNote: 'stale note',
+        },
+        { includeCatalogFields: false, includeContentFlags: true },
+      ),
+    ).toEqual({
+      needsContentUpdate: false,
+      contentUpdateNote: null,
     })
   })
 })
