@@ -4,15 +4,28 @@ import Toolbar from '@mui/material/Toolbar'
 import Typography from '@mui/material/Typography'
 import { useState } from 'react'
 import { Link, Outlet, useNavigate } from 'react-router'
+import { AppNav } from '@/app/app-nav'
 import { logoutRequest } from '@/features/auth/auth-api'
 import { useSessionStore } from '@/features/auth/session-store'
 import { queryClient } from '@/shared/api/query-client'
 
+/**
+ * Authenticated chrome: brand, role-aware menus, logout, and page outlet.
+ * @returns The app bar and the nested route content.
+ */
 export function AppShell() {
+  // Sends the browser to login after logout.
   const navigate = useNavigate()
+  // Signed-in person. RequireAuth guarantees this is set.
+  const user = useSessionStore((state) => state.user)
+  // Clears tokens and the Zustand user.
   const clearSession = useSessionStore((state) => state.clearSession)
+  // True while the logout request is in flight.
   const [pending, setPending] = useState(false)
 
+  /**
+   * Ends the session and clears cached server data for the next login.
+   */
   async function onLogout() {
     setPending(true)
     try {
@@ -32,22 +45,16 @@ export function AppShell() {
         <Toolbar
           sx={{ justifyContent: 'space-between', flexWrap: 'wrap', gap: 1 }}
         >
-          <Typography variant="h6" component="span">
+          <Typography
+            variant="h6"
+            component={Link}
+            to="/"
+            sx={{ color: 'inherit', textDecoration: 'none' }}
+          >
             Experiment
           </Typography>
           <div className="flex flex-wrap items-center gap-2">
-            <Button component={Link} to="/users" color="inherit">
-              Users
-            </Button>
-            <Button component={Link} to="/dev/data-view" color="inherit">
-              Data view
-            </Button>
-            <Button component={Link} to="/dev/dropdown" color="inherit">
-              Dropdown
-            </Button>
-            <Button component={Link} to="/dev/date-picker" color="inherit">
-              Date picker
-            </Button>
+            {user ? <AppNav role={user.role} /> : null}
             <Button
               color="inherit"
               onClick={() => void onLogout()}
