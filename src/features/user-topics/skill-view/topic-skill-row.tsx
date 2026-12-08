@@ -1,0 +1,95 @@
+import Checkbox from '@mui/material/Checkbox'
+import Collapse from '@mui/material/Collapse'
+import FormControlLabel from '@mui/material/FormControlLabel'
+import IconButton from '@mui/material/IconButton'
+import Typography from '@mui/material/Typography'
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
+import { useState } from 'react'
+import type { Topic } from '@/features/topics'
+
+type TopicSkillRowProps = {
+  /** Effective topic shown in this row. */
+  topic: Topic
+  /** True when the signed-in user has this skill checked. */
+  checked: boolean
+  /** True when the checkbox accepts writes. */
+  canWrite: boolean
+  /** True while a skill mutation for this topic is in flight. */
+  pending: boolean
+  /**
+   * Called when the user toggles the skill checkbox.
+   * @param nextChecked - Desired checked state.
+   */
+  onCheckedChange: (nextChecked: boolean) => void
+}
+
+/**
+ * One effective topic: skill checkbox plus expandable description.
+ * @param props - Topic, skill state, and write handlers.
+ * @returns The topic skill row.
+ */
+export function TopicSkillRow({
+  topic,
+  checked,
+  canWrite,
+  pending,
+  onCheckedChange,
+}: TopicSkillRowProps) {
+  // Whether the description / level panel is open.
+  const [expanded, setExpanded] = useState(false)
+
+  return (
+    <div className="flex flex-col gap-1 border-t border-slate-200 py-2 first:border-t-0">
+      <div className="flex items-start gap-1">
+        <FormControlLabel
+          className="min-w-0 flex-1"
+          control={
+            <Checkbox
+              checked={checked}
+              disabled={!canWrite || pending}
+              onChange={(event) => onCheckedChange(event.target.checked)}
+            />
+          }
+          label={
+            <span className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+              <Typography component="span" variant="body1">
+                {topic.name}
+              </Typography>
+              <Typography component="span" variant="body2" color="text.secondary">
+                Level {topic.level}
+              </Typography>
+            </span>
+          }
+        />
+        <IconButton
+          aria-label={
+            expanded
+              ? `Hide details for ${topic.name}`
+              : `Show details for ${topic.name}`
+          }
+          aria-expanded={expanded}
+          size="small"
+          onClick={() => setExpanded((open) => !open)}
+          sx={{
+            transform: expanded ? 'rotate(180deg)' : 'rotate(0deg)',
+            transition: 'transform 0.2s',
+          }}
+        >
+          <ExpandMoreIcon fontSize="small" />
+        </IconButton>
+      </div>
+      <Collapse in={expanded}>
+        <div className="flex flex-col gap-1 pl-10 pb-1">
+          <Typography variant="body2" color="text.secondary">
+            {topic.description?.trim()
+              ? topic.description
+              : 'No description yet.'}
+          </Typography>
+          <Typography variant="caption" color="text.secondary">
+            Content page coming later.
+          </Typography>
+        </div>
+      </Collapse>
+    </div>
+  )
+}

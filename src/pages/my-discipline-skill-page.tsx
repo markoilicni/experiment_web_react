@@ -2,11 +2,12 @@ import CircularProgress from '@mui/material/CircularProgress'
 import Typography from '@mui/material/Typography'
 import { Link, useParams } from 'react-router'
 import { useDisciplineQuery } from '@/features/disciplines'
+import { DisciplineSkillAccordion } from '@/features/user-topics'
 
 /**
- * Placeholder skill / progress view for one of the signed-in user's disciplines.
- * Accordion check UI lands on a later issue.
- * @returns The nested my-discipline stub.
+ * Skill / progress view for one of the signed-in user's disciplines.
+ * Accordion of effective linked topics with check/uncheck; not admin CRUD.
+ * @returns The `/my/disciplines/:disciplineId` screen.
  */
 export function MyDisciplineSkillPage() {
   // Discipline id from `/my/disciplines/:disciplineId`.
@@ -36,7 +37,7 @@ export function MyDisciplineSkillPage() {
   const discipline = disciplineQuery.data
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-4">
       <Typography
         variant="body2"
         component={Link}
@@ -49,9 +50,10 @@ export function MyDisciplineSkillPage() {
         {discipline.name}
       </Typography>
       <Typography component="p" color="text.secondary">
-        Skill progress for this discipline will land here. This is not the
-        discipline admin page.
+        Check the skills you have for the topic groups linked to this
+        discipline.
       </Typography>
+      <DisciplineSkillAccordion disciplineId={disciplineId} />
     </div>
   )
 }
