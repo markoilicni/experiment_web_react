@@ -47,6 +47,10 @@ export type User = {
   mustChangePassword?: boolean
   managerId: string | null
   pdpId: string | null
+  /** Id of the user's main discipline when one is assigned. */
+  mainDisciplineId?: string | null
+  /** Display name of the user's main discipline when one is assigned. */
+  mainDisciplineName?: string | null
   createdAt: string
   updatedAt: string
 }

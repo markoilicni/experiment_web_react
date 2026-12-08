@@ -17,6 +17,8 @@ export type {
   UserDisciplineAssignment,
 } from '@/features/user-disciplines/user-disciplines-types'
 export { canAssociateOwnDisciplines } from '@/features/user-disciplines/user-discipline-permissions'
+export { canManageUserDisciplines } from '@/features/user-disciplines/can-manage-user-disciplines'
+export { ManageUserDisciplinesDialog } from '@/features/user-disciplines/manage-user-disciplines-dialog'
 export { useUserDisciplinesQuery } from '@/features/user-disciplines/use-user-disciplines-query'
 export {
   useAssignUserDiscipline,

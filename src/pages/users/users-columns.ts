@@ -71,6 +71,11 @@ export function usersColumns(
       header: 'PDP',
       cell: (user) => resolveRelatedName(user.pdpId, pdpNames),
     },
+    {
+      id: 'mainDiscipline',
+      header: 'Main discipline',
+      cell: (user) => user.mainDisciplineName ?? '',
+    },
   ]
 
   if (viewerRole === 'SUPER') {
