@@ -15,6 +15,8 @@ import { DisciplinesPage } from '@/pages/disciplines-page'
 import { DropdownPage } from '@/pages/dropdown-page'
 import { HomePage } from '@/pages/home-page'
 import { LoginPage } from '@/pages/login-page'
+import { TopicGroupTopicsPage } from '@/pages/topic-group-topics-page'
+import { TopicGroupsPage } from '@/pages/topic-groups-page'
 import { UsersPage } from '@/pages/users-page'
 
 export const router = createBrowserRouter([
@@ -53,6 +55,11 @@ export const router = createBrowserRouter([
               {
                 path: '/disciplines/:disciplineId/topic-groups',
                 element: <DisciplineCurriculumPage />,
+              },
+              { path: '/topic-groups', element: <TopicGroupsPage /> },
+              {
+                path: '/topic-groups/:topicGroupId/topics',
+                element: <TopicGroupTopicsPage />,
               },
               { path: '/dev/data-view', element: <DataViewPage /> },
               { path: '/dev/dropdown', element: <DropdownPage /> },

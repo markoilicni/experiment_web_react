@@ -18,10 +18,11 @@ export type NavGroup = {
   items: readonly NavLinkItem[]
 }
 
-/** Shared Users + Disciplines entry points under Manage or View. */
+/** Shared Users, Disciplines, and Topic groups under Manage or View. */
 const CATALOG_ITEMS: readonly NavLinkItem[] = [
   { label: 'Users', to: '/users' },
   { label: 'Disciplines', to: '/disciplines' },
+  { label: 'Topic groups', to: '/topic-groups' },
 ]
 
 /** SUPER-only component demos under Showcase. */
@@ -33,7 +34,7 @@ const SHOWCASE_ITEMS: readonly NavLinkItem[] = [
 
 /**
  * Builds the role-aware top menu groups.
- * Topic groups and topics stay out of the bar; they are reached by drill-down.
+ * Nested topics stay out of the bar; open them from a topic-group row.
  * @param role - Signed-in role.
  * @returns Ordered groups for the app bar.
  */
