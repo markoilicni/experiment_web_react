@@ -16,6 +16,8 @@ import {
 import { useTopicGroupsQuery } from '@/features/topic-groups'
 import { curriculumColumns } from '@/pages/disciplines/curriculum-columns'
 import { DataView } from '@/shared/data-view'
+import { DEFAULT_PAGE_SIZE } from '@/shared/data-view/components/pagination-config'
+import type { DataViewSort } from '@/shared/data-view'
 
 /**
  * Curriculum admin: link shared topic groups to one discipline.
@@ -32,6 +34,12 @@ export function DisciplineCurriculumPage() {
   // True when link / edit / unlink are allowed.
   const canWrite = canWriteDisciplines(role)
 
+  // Column sort applied on the client. Links already arrive PDP-first from the API.
+  const [sorting, setSorting] = useState<DataViewSort | null>(null)
+  // Zero-based page the pager is showing.
+  const [page, setPage] = useState(0)
+  // How many rows one page shows.
+  const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE)
   // Link opened in the edit dialog.
   const [edited, setEdited] = useState<DisciplineTopicGroupLink | null>(null)
   // Link opened in the unlink dialog.
@@ -120,13 +128,16 @@ export function DisciplineCurriculumPage() {
           getRowId={(row) => row.id}
           getRowLabel={(row) => row.topicGroup.name}
           sortingMode="client"
-          sorting={null}
-          onSortingChange={() => undefined}
+          sorting={sorting}
+          onSortingChange={setSorting}
           paginationMode="client"
-          page={0}
-          pageSize={50}
-          onPageChange={() => undefined}
-          onPageSizeChange={() => undefined}
+          page={page}
+          pageSize={pageSize}
+          onPageChange={setPage}
+          onPageSizeChange={(nextSize) => {
+            setPageSize(nextSize)
+            setPage(0)
+          }}
           actions={{
             view: {
               permission: true,
