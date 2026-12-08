@@ -31,28 +31,40 @@ describe('navGroupsForRole', () => {
       '/dev/date-picker',
       '/users',
       '/disciplines',
+      '/topic-groups',
     ])
   })
 
   it('gives MANAGER only Manage, without Showcase', () => {
     expect(groupIdsFor('MANAGER')).toEqual(['manage'])
-    expect(pathsFor('MANAGER')).toEqual(['/users', '/disciplines'])
+    expect(pathsFor('MANAGER')).toEqual([
+      '/users',
+      '/disciplines',
+      '/topic-groups',
+    ])
   })
 
   it('gives PDP and USER a View group with the same catalog links', () => {
     expect(groupIdsFor('PDP')).toEqual(['view'])
     expect(groupIdsFor('USER')).toEqual(['view'])
-    expect(pathsFor('PDP')).toEqual(['/users', '/disciplines'])
-    expect(pathsFor('USER')).toEqual(['/users', '/disciplines'])
+    expect(pathsFor('PDP')).toEqual([
+      '/users',
+      '/disciplines',
+      '/topic-groups',
+    ])
+    expect(pathsFor('USER')).toEqual([
+      '/users',
+      '/disciplines',
+      '/topic-groups',
+    ])
   })
 
-  it('keeps topic groups and topics out of every role menu', () => {
+  it('keeps nested topics routes out of every role menu', () => {
     // Roles that appear in the shell.
     const roles: Role[] = ['SUPER', 'MANAGER', 'PDP', 'USER']
     for (const role of roles) {
       // Paths listed for this role.
       const paths = pathsFor(role)
-      expect(paths.some((path) => path.includes('topic-group'))).toBe(false)
       expect(paths.some((path) => path.includes('/topics'))).toBe(false)
     }
   })
