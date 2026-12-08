@@ -21,7 +21,7 @@ import type { DataViewFilterState, DataViewSort } from '@/shared/data-view'
 
 /**
  * Shared topic-group catalog with client name filter and SUPER writes.
- * Opening topics goes to the nested topics route (admin topics land later).
+ * Opening topics goes to the nested topics admin under that group.
  * @returns The `/topic-groups` screen.
  */
 export function TopicGroupsPage() {
