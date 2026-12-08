@@ -37,9 +37,10 @@ export function UserTemporaryPasswordPanel({
   // Creates a new temporary password and refreshes user lists.
   const issueMutation = useIssueTemporaryPassword()
 
-  // Password currently shown: issued value wins over a reveal.
+  // Password currently shown: issued value wins; reveal data only while reveal is open.
   const shownPassword =
-    issuedPassword ?? revealQuery.data?.temporaryPassword ?? null
+    issuedPassword ??
+    (revealing ? (revealQuery.data?.temporaryPassword ?? null) : null)
 
   /** Hides the password notice and stops an open reveal. */
   function clearShownPassword() {
