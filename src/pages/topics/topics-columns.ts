@@ -1,0 +1,37 @@
+import type { Topic } from '@/features/topics'
+import type { DataViewColumn } from '@/shared/data-view'
+
+/**
+ * Columns for the shared topics admin table under one topic group.
+ * @returns Name, description, level, and isPdp columns.
+ */
+export function topicsColumns(): DataViewColumn<Topic>[] {
+  return [
+    {
+      id: 'name',
+      header: 'Name',
+      sortable: true,
+      sortValue: (row) => row.name,
+      cell: (row) => row.name,
+    },
+    {
+      id: 'description',
+      header: 'Description',
+      cell: (row) => row.description ?? '',
+    },
+    {
+      id: 'level',
+      header: 'Level',
+      sortable: true,
+      sortValue: (row) => row.level,
+      cell: (row) => String(row.level),
+    },
+    {
+      id: 'isPdp',
+      header: 'PDP',
+      sortable: true,
+      sortValue: (row) => (row.isPdp ? 1 : 0),
+      cell: (row) => (row.isPdp ? 'Yes' : 'No'),
+    },
+  ]
+}

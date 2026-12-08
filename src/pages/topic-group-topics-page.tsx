@@ -1,18 +1,51 @@
 import CircularProgress from '@mui/material/CircularProgress'
 import Typography from '@mui/material/Typography'
+import { useState } from 'react'
 import { Link, useParams } from 'react-router'
+import { useSessionStore } from '@/features/auth/session-store'
 import { useTopicGroupQuery } from '@/features/topic-groups'
+import {
+  BatchCreateTopicsEntry,
+  CreateTopicEntry,
+  DeleteTopicDialog,
+  EditTopicDialog,
+  ViewTopicDialog,
+  canWriteTopics,
+  useTopicsQuery,
+  type Topic,
+} from '@/features/topics'
+import { topicsColumns } from '@/pages/topics/topics-columns'
+import { DataView } from '@/shared/data-view'
+import type { DataViewSort } from '@/shared/data-view'
 
 /**
- * Placeholder for topics admin under a shared catalog group.
- * Keeps the topic-group → topics route reachable until topics CRUD lands.
- * @returns The nested topics stub for one group.
+ * Topics admin CRUD for one shared catalog topic group.
+ * Writes are SUPER-only; editing a topic affects every linked discipline.
+ * @returns The `/topic-groups/:topicGroupId/topics` screen.
  */
 export function TopicGroupTopicsPage() {
   // Topic group id from `/topic-groups/:topicGroupId/topics`.
   const { topicGroupId = '' } = useParams()
+  // Role used for write actions.
+  const role = useSessionStore((state) => state.user?.role)
+  // True when create, edit, and delete are allowed.
+  const canWrite = canWriteTopics(role)
+
+  // Column sort applied on the client. Default order comes from the API.
+  const [sorting, setSorting] = useState<DataViewSort | null>(null)
+  // Row opened in the view dialog.
+  const [viewed, setViewed] = useState<Topic | null>(null)
+  // Row opened in the edit dialog.
+  const [edited, setEdited] = useState<Topic | null>(null)
+  // Row opened in the delete dialog.
+  const [deleted, setDeleted] = useState<Topic | null>(null)
+
   // Group name for the heading when the detail loads.
   const topicGroupQuery = useTopicGroupQuery(topicGroupId)
+  // Topics for this group from the API (isPdp desc, then createdAt desc).
+  const topicsQuery = useTopicsQuery(topicGroupId)
+  // Rows for the table. Empty while loading or on error.
+  const rows = topicsQuery.data ?? []
 
   if (topicGroupQuery.isLoading) {
     return (
@@ -36,7 +69,7 @@ export function TopicGroupTopicsPage() {
   const topicGroup = topicGroupQuery.data
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-4">
       <Typography
         variant="body2"
         component={Link}
@@ -49,9 +82,67 @@ export function TopicGroupTopicsPage() {
         {topicGroup.name} topics
       </Typography>
       <Typography component="p" color="text.secondary">
-        Topics admin for this shared group will land here. Editing a topic
-        affects every discipline that links the group.
+        Editing a topic here updates the shared catalog for every discipline
+        that links this group.
       </Typography>
+      <div className="flex flex-wrap justify-end gap-2">
+        <BatchCreateTopicsEntry topicGroupId={topicGroupId} />
+        <CreateTopicEntry topicGroupId={topicGroupId} />
+      </div>
+      {topicsQuery.isError ? (
+        <Typography component="p" color="error">
+          {topicsQuery.error instanceof Error
+            ? topicsQuery.error.message
+            : 'Failed to load topics'}
+        </Typography>
+      ) : null}
+      {topicsQuery.isLoading ? (
+        <div className="flex justify-center py-8">
+          <CircularProgress />
+        </div>
+      ) : (
+        <DataView
+          columns={topicsColumns()}
+          data={rows}
+          getRowId={(row) => row.id}
+          getRowLabel={(row) => row.name}
+          sortingMode="client"
+          sorting={sorting}
+          onSortingChange={setSorting}
+          paginationMode="client"
+          showPagination={false}
+          actions={{
+            view: {
+              permission: true,
+              onClick: (row) => setViewed(row),
+            },
+            edit: {
+              permission: () => canWrite,
+              onClick: (row) => setEdited(row),
+            },
+            delete: {
+              permission: () => canWrite,
+              onClick: (row) => setDeleted(row),
+            },
+          }}
+          create={{
+            canCreate: false,
+            presentation: 'modal',
+            renderForm: () => null,
+          }}
+        />
+      )}
+      <ViewTopicDialog topic={viewed} onClose={() => setViewed(null)} />
+      <EditTopicDialog
+        topicGroupId={topicGroupId}
+        topic={edited}
+        onClose={() => setEdited(null)}
+      />
+      <DeleteTopicDialog
+        topicGroupId={topicGroupId}
+        topic={deleted}
+        onClose={() => setDeleted(null)}
+      />
     </div>
   )
 }

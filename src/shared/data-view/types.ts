@@ -141,6 +141,11 @@ type DataViewCoreProps<T extends RowData> = {
   onPageChange?: (page: number) => void
   /** Called after the user picks a different page size. The view also resets to page 0. */
   onPageSizeChange?: (pageSize: number) => void
+  /**
+   * When false, the pager is hidden and every loaded row is shown.
+   * Defaults to true. Use for screens that must not paginate.
+   */
+  showPagination?: boolean
   expansion?: DataViewExpansion<T>
   actions?: DataViewActions<T>
   create?: DataViewCreate

@@ -120,6 +120,7 @@ export function DataView<T extends Record<string, unknown>>({
   totalCount,
   onPageChange,
   onPageSizeChange,
+  showPagination = true,
   expansion = { mode: 'off' },
   actions,
   create,
@@ -255,8 +256,10 @@ export function DataView<T extends Record<string, unknown>>({
     expanded: row.getIsExpanded(),
     toggleExpanded: () => row.toggleExpanded(),
   }))
-  // Rows the table and cards render: one page in client mode, the loaded list in server mode.
-  const rows = pageRows(allRows, paginationMode, safePage, activePageSize)
+  // Rows the table and cards render. Hidden pager shows every loaded row.
+  const rows = showPagination
+    ? pageRows(allRows, paginationMode, safePage, activePageSize)
+    : allRows
 
   /**
    * Moves to a zero-based page and reports it to the screen when the pager is controlled.
@@ -339,13 +342,15 @@ export function DataView<T extends Record<string, unknown>>({
       {showNoMatches ? (
         <p className="text-sm text-slate-600">No rows match these filters.</p>
       ) : null}
-      <DataViewPagination
-        page={safePage}
-        pageSize={activePageSize}
-        totalCount={resolvedTotalCount}
-        onPageChange={handlePageChange}
-        onPageSizeChange={handlePageSizeChange}
-      />
+      {showPagination ? (
+        <DataViewPagination
+          page={safePage}
+          pageSize={activePageSize}
+          totalCount={resolvedTotalCount}
+          onPageChange={handlePageChange}
+          onPageSizeChange={handlePageSizeChange}
+        />
+      ) : null}
     </div>
   )
 }

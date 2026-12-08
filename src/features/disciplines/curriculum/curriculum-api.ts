@@ -1,12 +1,12 @@
 import { apiFetch } from '@/shared/api/client'
 import type {
   CreateTopicExclusionInput,
-  CurriculumTopic,
   DisciplineTopicGroupLink,
   LinkTopicGroupInput,
   TopicDisciplineExclusion,
   UpdateDisciplineTopicGroupInput,
 } from '@/features/disciplines/curriculum/curriculum-types'
+import { listTopics } from '@/features/topics/topics-api'
 
 /**
  * Lists curriculum links for one discipline. PDP links come first.
@@ -117,11 +117,10 @@ export function deleteTopicExclusion(disciplineId: string, topicId: string) {
 
 /**
  * Lists topics in one shared catalog group (for exclusion pickers).
+ * Delegates to the topics feature so both screens share one endpoint wrapper.
  * @param topicGroupId - Catalog group id.
  * @returns Topics in that group.
  */
 export function listTopicsInGroup(topicGroupId: string) {
-  return apiFetch<CurriculumTopic[]>(
-    `/api/v1/topic-groups/${topicGroupId}/topics`,
-  )
+  return listTopics(topicGroupId)
 }
