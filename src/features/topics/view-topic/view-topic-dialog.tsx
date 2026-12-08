@@ -35,6 +35,10 @@ export function ViewTopicDialog({ topic, onClose }: ViewTopicDialogProps) {
             <dd>{topic.level}</dd>
             <dt className="font-medium text-slate-600">PDP topic</dt>
             <dd>{topic.isPdp ? 'Yes' : 'No'}</dd>
+            <dt className="font-medium text-slate-600">Needs content update</dt>
+            <dd>{topic.needsContentUpdate ? 'Yes' : 'No'}</dd>
+            <dt className="font-medium text-slate-600">Content update note</dt>
+            <dd>{topic.contentUpdateNote ?? ''}</dd>
           </dl>
         ) : null}
       </DialogContent>

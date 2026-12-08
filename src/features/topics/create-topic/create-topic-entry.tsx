@@ -62,7 +62,11 @@ export function CreateTopicEntry({ topicGroupId }: CreateTopicEntryProps) {
                 description: '',
                 level: 1,
                 isPdp: false,
+                needsContentUpdate: false,
+                contentUpdateNote: '',
               }}
+              allowCatalogFields
+              allowContentFlags={false}
               onClose={() => setOpen(false)}
               submitLabel="Create"
               pendingLabel="Creating…"

@@ -19,6 +19,7 @@ export type {
   UpdateTopicVariables,
 } from '@/features/topics/topics-types'
 export { canWriteTopics } from '@/features/topics/topic-permissions'
+export { canWriteTopicContentFlags } from '@/features/topics/topic-content-flag-permissions'
 export {
   useTopicQuery,
   useTopicsQuery,

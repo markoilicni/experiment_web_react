@@ -10,6 +10,7 @@ import {
   DeleteTopicDialog,
   EditTopicDialog,
   ViewTopicDialog,
+  canWriteTopicContentFlags,
   canWriteTopics,
   useTopicsQuery,
   type Topic,
@@ -28,8 +29,12 @@ export function TopicGroupTopicsPage() {
   const { topicGroupId = '' } = useParams()
   // Role used for write actions.
   const role = useSessionStore((state) => state.user?.role)
-  // True when create, edit, and delete are allowed.
-  const canWrite = canWriteTopics(role)
+  // True when create, catalog edit, and delete are allowed (SUPER).
+  const canWriteCatalog = canWriteTopics(role)
+  // True when content-update flags may be edited (SUPER / MANAGER).
+  const canWriteFlags = canWriteTopicContentFlags(role)
+  // True when the edit action should appear for this role.
+  const canEdit = canWriteCatalog || canWriteFlags
 
   // Column sort applied on the client. Default order comes from the API.
   const [sorting, setSorting] = useState<DataViewSort | null>(null)
@@ -117,11 +122,11 @@ export function TopicGroupTopicsPage() {
               onClick: (row) => setViewed(row),
             },
             edit: {
-              permission: () => canWrite,
+              permission: () => canEdit,
               onClick: (row) => setEdited(row),
             },
             delete: {
-              permission: () => canWrite,
+              permission: () => canWriteCatalog,
               onClick: (row) => setDeleted(row),
             },
           }}
