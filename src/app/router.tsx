@@ -15,6 +15,7 @@ import { DisciplinesPage } from '@/pages/disciplines-page'
 import { DropdownPage } from '@/pages/dropdown-page'
 import { HomePage } from '@/pages/home-page'
 import { LoginPage } from '@/pages/login-page'
+import { MyDisciplineSkillPage } from '@/pages/my-discipline-skill-page'
 import { TopicGroupTopicsPage } from '@/pages/topic-group-topics-page'
 import { TopicGroupsPage } from '@/pages/topic-groups-page'
 import { UsersPage } from '@/pages/users-page'
@@ -50,6 +51,10 @@ export const router = createBrowserRouter([
             element: <AppShell />,
             children: [
               { path: '/', element: <HomePage /> },
+              {
+                path: '/my/disciplines/:disciplineId',
+                element: <MyDisciplineSkillPage />,
+              },
               { path: '/users', element: <UsersPage /> },
               { path: '/disciplines', element: <DisciplinesPage /> },
               {
