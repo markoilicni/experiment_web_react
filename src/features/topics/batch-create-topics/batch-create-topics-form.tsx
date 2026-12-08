@@ -11,15 +11,13 @@ import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 import { useState } from 'react'
 import { Controller, useFieldArray, useForm } from 'react-hook-form'
+import { TOPIC_LEVELS } from '@/features/topics/topic-levels'
 import {
   topicBatchSchema,
   type TopicBatchFormValues,
   type TopicBatchRowValues,
 } from '@/features/topics/topic-schema'
 import { ApiError } from '@/shared/api/errors'
-
-/** Selectable topic difficulty levels accepted by the API. */
-const TOPIC_LEVELS = [1, 2, 3, 4, 5, 6, 7] as const
 
 /** Empty row used when opening the batch form or adding another topic. */
 const EMPTY_ROW: TopicBatchRowValues = {

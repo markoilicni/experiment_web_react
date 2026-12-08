@@ -7,14 +7,12 @@ import MenuItem from '@mui/material/MenuItem'
 import TextField from '@mui/material/TextField'
 import { useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
+import { TOPIC_LEVELS } from '@/features/topics/topic-levels'
 import {
   topicSchema,
   type TopicFormValues,
 } from '@/features/topics/topic-schema'
 import { ApiError } from '@/shared/api/errors'
-
-/** Selectable topic difficulty levels accepted by the API. */
-const TOPIC_LEVELS = [1, 2, 3, 4, 5, 6, 7] as const
 
 type TopicFormProps = {
   /** Starting field values. */
