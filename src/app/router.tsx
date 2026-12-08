@@ -10,6 +10,7 @@ import {
 import { ChangePasswordPage } from '@/pages/change-password-page'
 import { DataViewPage } from '@/pages/data-view-page'
 import { DatePickerPage } from '@/pages/date-picker-page'
+import { DisciplineCurriculumPage } from '@/pages/discipline-curriculum-page'
 import { DisciplinesPage } from '@/pages/disciplines-page'
 import { DropdownPage } from '@/pages/dropdown-page'
 import { HomePage } from '@/pages/home-page'
@@ -49,6 +50,10 @@ export const router = createBrowserRouter([
               { path: '/', element: <HomePage /> },
               { path: '/users', element: <UsersPage /> },
               { path: '/disciplines', element: <DisciplinesPage /> },
+              {
+                path: '/disciplines/:disciplineId/topic-groups',
+                element: <DisciplineCurriculumPage />,
+              },
               { path: '/dev/data-view', element: <DataViewPage /> },
               { path: '/dev/dropdown', element: <DropdownPage /> },
               { path: '/dev/date-picker', element: <DatePickerPage /> },
