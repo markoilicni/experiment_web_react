@@ -13,6 +13,7 @@ function sessionUser(role: SessionUser['role']): SessionUser {
     username: role.toLowerCase(),
     name: role,
     role,
+    mustChangePassword: false,
   }
 }
 

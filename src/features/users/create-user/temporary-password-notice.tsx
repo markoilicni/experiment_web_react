@@ -4,19 +4,28 @@ import TextField from '@mui/material/TextField'
 import { useState } from 'react'
 
 type TemporaryPasswordNoticeProps = {
+  /** Temporary password to show and copy. */
   password: string
+  /** Closes the host dialog or clears the issued value. */
   onClose: () => void
+  /** Explains when the password appears. Defaults to the create-user copy. */
+  message?: string
 }
 
+/** Default alert used after create and after a super user issues a new password. */
+const DEFAULT_MESSAGE =
+  'This password is shown once. Share it with the person now. A super user can open it later while they still have to change it.'
+
 /**
- * Shows the temporary password from a successful create.
- * This screen does not ask for it again. Closing the dialog drops the value.
- * @param props - The password and the control that closes the dialog.
- * @returns The one-time password and a close button.
+ * Shows a temporary password with copy support.
+ * Closing drops the value from the parent. The field stays selectable if copy fails.
+ * @param props - The password, close handler, and optional alert text.
+ * @returns The one-time password field and actions.
  */
 export function TemporaryPasswordNotice({
   password,
   onClose,
+  message = DEFAULT_MESSAGE,
 }: TemporaryPasswordNoticeProps) {
   // True after the password was written to the clipboard.
   const [copied, setCopied] = useState(false)
@@ -40,10 +49,7 @@ export function TemporaryPasswordNotice({
 
   return (
     <div className="flex flex-col gap-3 pt-1">
-      <Alert severity="success">
-        This password is shown once. Share it with the person now. A super user
-        can open it later while they still have to change it.
-      </Alert>
+      <Alert severity="success">{message}</Alert>
       <TextField
         label="Temporary password"
         value={password}

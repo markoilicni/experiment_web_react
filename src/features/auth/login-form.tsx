@@ -35,7 +35,11 @@ export function LoginForm() {
     mutationFn: login,
     onSuccess: (data) => {
       setSession(data)
-      navigate('/', { replace: true })
+      // Temporary-password accounts cannot open the rest of the app yet.
+      navigate(
+        data.user.mustChangePassword ? '/change-password' : '/',
+        { replace: true },
+      )
     },
     onError: (error) => {
       if (error instanceof ApiError) {
