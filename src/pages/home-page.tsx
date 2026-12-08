@@ -14,7 +14,7 @@ export function HomePage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col items-start gap-3">
         <Typography variant="h4" component="h1">
           Welcome, {label}
         </Typography>
