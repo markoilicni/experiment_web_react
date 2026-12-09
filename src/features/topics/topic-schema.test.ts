@@ -10,6 +10,7 @@ import {
 /** Valid catalog + flag defaults used across schema tests. */
 const baseValues = {
   name: 'Closures',
+  slug: '',
   description: '',
   level: 3,
   isPdp: true,
@@ -70,6 +71,15 @@ describe('toUpdateTopicInput', () => {
     })
   })
 
+  it('includes a non-blank slug in the catalog patch', () => {
+    expect(
+      toUpdateTopicInput(
+        { ...baseValues, slug: 'js-closures' },
+        { includeCatalogFields: true, includeContentFlags: false },
+      ),
+    ).toMatchObject({ slug: 'js-closures' })
+  })
+
   it('clears the note when the flag is off and can send flags alone', () => {
     expect(
       toUpdateTopicInput(
@@ -95,6 +105,7 @@ describe('topicBatchSchema', () => {
       rows: [
         {
           name: 'A',
+          slug: '',
           description: '',
           level: 1,
           isPdp: false,

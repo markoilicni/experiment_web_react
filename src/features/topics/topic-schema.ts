@@ -9,8 +9,18 @@ import type {
  * Name and level (1–7) are required. Description may be empty.
  * Content-update fields are edited only when the form shows them.
  */
+/** Optional kebab-case slug; blank means the API derives it from the name. */
+const topicSlugField = z
+  .string()
+  .trim()
+  .refine(
+    (value) => value.length === 0 || /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value),
+    'Use lowercase letters, digits, and hyphens',
+  )
+
 export const topicSchema = z.object({
   name: z.string().trim().min(1, 'Name is required'),
+  slug: topicSlugField,
   description: z.string(),
   level: z
     .number({ invalid_type_error: 'Level is required' })
@@ -31,6 +41,7 @@ export type TopicFormValues = z.infer<typeof topicSchema>
  */
 export const topicBatchRowSchema = z.object({
   name: z.string().trim().min(1, 'Name is required'),
+  slug: topicSlugField,
   description: z.string(),
   level: z
     .number({ invalid_type_error: 'Level is required' })
@@ -71,6 +82,11 @@ export function toCreateTopicInput(values: TopicFormValues): CreateTopicInput {
   if (description.length > 0) {
     input.description = description
   }
+  // Explicit slug only when the form filled one; otherwise the API derives it.
+  const slug = values.slug.trim()
+  if (slug.length > 0) {
+    input.slug = slug
+  }
   return input
 }
 
@@ -102,6 +118,11 @@ export function toUpdateTopicInput(
     input.description = description.length === 0 ? null : description
     input.level = values.level
     input.isPdp = values.isPdp
+    // Edit always sends slug so admins can correct the Testing tag bridge.
+    const slug = values.slug.trim()
+    if (slug.length > 0) {
+      input.slug = slug
+    }
   }
 
   if (options.includeContentFlags) {
@@ -125,6 +146,7 @@ export function toCreateTopicInputs(
   return values.rows.map((row) =>
     toCreateTopicInput({
       ...row,
+      slug: row.slug,
       needsContentUpdate: false,
       contentUpdateNote: '',
     }),

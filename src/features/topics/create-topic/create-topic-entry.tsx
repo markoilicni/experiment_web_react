@@ -59,6 +59,7 @@ export function CreateTopicEntry({ topicGroupId }: CreateTopicEntryProps) {
               key={formKey}
               defaultValues={{
                 name: '',
+                slug: '',
                 description: '',
                 level: 1,
                 isPdp: false,
