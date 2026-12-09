@@ -18,8 +18,9 @@ type CardActionOverlayProps = {
 }
 
 /**
- * Full-card phone overlay: action grid plus a slightly smaller Close control.
- * Covers the card; Esc and Close dismiss without trapping focus afterward.
+ * Absolute full-card phone overlay: action grid plus a smaller Close control.
+ * Stays translucent so card content remains visible; does not grow the card.
+ * Esc and Close dismiss without trapping focus afterward.
  * @param props - Actions, appearance, label, and close handler.
  * @returns The overlay panel for one active card.
  */
@@ -58,7 +59,7 @@ export function CardActionOverlay({
       role="dialog"
       aria-modal="true"
       aria-label={`Actions for ${rowLabel}`}
-      className="absolute inset-0 z-20 flex flex-col justify-center gap-3 rounded-lg bg-white/95 p-3 shadow-inner"
+      className="absolute inset-0 z-20 flex flex-col justify-center gap-2 rounded-lg bg-white/45 p-3 backdrop-blur-[1px]"
       onClick={(event) => event.stopPropagation()}
     >
       <div className="flex flex-col gap-2">
@@ -73,9 +74,10 @@ export function CardActionOverlay({
                   key={action.id}
                   size="medium"
                   color={action.id === 'delete' ? 'error' : 'inherit'}
-                  variant="outlined"
+                  variant="contained"
+                  disableElevation
                   startIcon={<span aria-hidden>{action.icon}</span>}
-                  className="min-h-11 min-w-0 flex-1"
+                  className="min-h-11 min-w-0 flex-1 !bg-white/90"
                   onClick={() => {
                     action.onClick()
                     onClose()
@@ -89,7 +91,7 @@ export function CardActionOverlay({
                   size="large"
                   color={action.id === 'delete' ? 'error' : 'default'}
                   aria-label={action.label}
-                  className="min-h-11 min-w-11 flex-1"
+                  className="min-h-11 min-w-11 flex-1 !bg-white/90"
                   onClick={() => {
                     action.onClick()
                     onClose()
@@ -107,7 +109,7 @@ export function CardActionOverlay({
           ref={closeRef}
           size="small"
           aria-label="Close actions"
-          className="min-h-9 min-w-9"
+          className="min-h-9 min-w-9 !bg-white/80"
           onClick={onClose}
         >
           <CloseIcon fontSize="small" />
