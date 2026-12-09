@@ -1,6 +1,7 @@
 export { DataView } from '@/shared/data-view/data-view'
 export type {
   ActionAppearance,
+  ActionLayout,
   DataViewActions,
   DataViewColumn,
   DataViewCreate,

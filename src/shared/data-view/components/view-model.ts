@@ -1,4 +1,5 @@
 import type {
+  ActionLayout,
   DataViewActions,
   DataViewColumn,
   DataViewExpansion,
@@ -29,5 +30,7 @@ export type DataViewBodyProps<T extends Record<string, unknown>> = {
   actions?: DataViewActions<T>
   showExpand: boolean
   showActions: boolean
+  /** Resolved actions chrome: reserved column vs trailing overlay. */
+  actionLayout: ActionLayout
   rowLabel: (row: T) => string
 }
