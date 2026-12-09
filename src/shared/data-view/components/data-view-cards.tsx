@@ -44,8 +44,10 @@ export function DataViewCards<T extends Record<string, unknown>>({
               if (!canOpenActions) {
                 return
               }
-              // Another card’s overlay closes; this card opens (or stays open).
-              setActiveActionsId(row.id)
+              // Same card toggles; another card’s overlay switches to this one.
+              setActiveActionsId((current) =>
+                current === row.id ? null : row.id,
+              )
             }}
           >
             {showExpand && row.canExpand ? (
