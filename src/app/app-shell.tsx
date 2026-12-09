@@ -52,9 +52,17 @@ export function AppShell() {
             Experiment
           </Typography>
           <div className="flex items-center gap-1 sm:gap-2">
-            {user ? <AppNav role={user.role} /> : null}
+            {user ? (
+              <AppNav
+                role={user.role}
+                onLogout={() => void onLogout()}
+                logoutPending={pending}
+              />
+            ) : null}
+            {/* Desktop only; phones use Log out inside the hamburger drawer (#83). */}
             <Button
               color="inherit"
+              sx={{ display: { xs: 'none', md: 'inline-flex' } }}
               onClick={() => void onLogout()}
               disabled={pending}
             >

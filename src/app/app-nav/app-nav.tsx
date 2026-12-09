@@ -6,15 +6,19 @@ import type { Role } from '@/shared/auth/types'
 type AppNavProps = {
   /** Signed-in role that picks Showcase, Manage, or View. */
   role: Role
+  /** Ends the session from the mobile drawer. */
+  onLogout: () => void
+  /** True while logout is in flight. */
+  logoutPending: boolean
 }
 
 /**
  * Role-aware navigation for the authenticated shell.
- * Desktop keeps horizontal dropdowns; phones use a hamburger drawer.
- * @param props - The caller's role.
+ * Desktop keeps horizontal dropdowns; phones use a hamburger drawer with Log out.
+ * @param props - Role and logout controls for the mobile drawer.
  * @returns Desktop menus and the mobile drawer for that role.
  */
-export function AppNav({ role }: AppNavProps) {
+export function AppNav({ role, onLogout, logoutPending }: AppNavProps) {
   // Groups visible to this role, without topic drill-down links.
   const groups = navGroupsForRole(role)
 
@@ -28,7 +32,11 @@ export function AppNav({ role }: AppNavProps) {
           <NavMenu key={group.id} group={group} />
         ))}
       </nav>
-      <MobileNavDrawer groups={groups} />
+      <MobileNavDrawer
+        groups={groups}
+        onLogout={onLogout}
+        logoutPending={logoutPending}
+      />
     </>
   )
 }
