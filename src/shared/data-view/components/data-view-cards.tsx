@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { CardActionOverlay } from '@/shared/data-view/components/card-action-overlay'
-import { CardActionsOpenButton } from '@/shared/data-view/components/card-actions-open-button'
 import { DetailPanel } from '@/shared/data-view/components/detail-panel'
 import { ExpandButton } from '@/shared/data-view/components/expand-button'
 import type { DataViewBodyProps } from '@/shared/data-view/components/view-model'
@@ -8,7 +7,7 @@ import { resolveRowActions } from '@/shared/data-view/resolve-row-actions'
 
 /**
  * Phone card list for the shared data view.
- * Actions open as a full-card overlay on first touch; only one card is active.
+ * Touching a card opens its action overlay; only one card is active at a time.
  */
 export function DataViewCards<T extends Record<string, unknown>>({
   columns,
@@ -25,44 +24,43 @@ export function DataViewCards<T extends Record<string, unknown>>({
   return (
     <div className="flex flex-col gap-3 md:hidden">
       {rows.map((row) => {
-        // Permitted actions for this card; empty means no affordance.
+        // Permitted actions for this card; empty means taps do not open an overlay.
         const resolved = showActions
           ? resolveRowActions(actions, row.original)
           : []
-        // True while this card’s overlay covers the whole article.
+        // True while this card’s overlay covers the article without changing height.
         const overlayOpen = activeActionsId === row.id
-        // Accessible name for the more button and the overlay dialog.
+        // Accessible name for the overlay dialog.
         const label = rowLabel(row.original)
+        // True when a tap on the card body should open actions.
+        const canOpenActions = resolved.length > 0
 
         return (
           <article
             key={row.id}
-            className="relative rounded-lg bg-white p-4 shadow-sm"
+            className={`relative rounded-lg bg-white p-4 shadow-sm ${canOpenActions ? 'cursor-pointer' : ''}`}
             style={row.depth > 0 ? { marginLeft: row.depth * 16 } : undefined}
             onClick={() => {
-              // Touching another card dismisses the active overlay.
-              if (activeActionsId !== null && activeActionsId !== row.id) {
-                setActiveActionsId(null)
+              if (!canOpenActions) {
+                return
               }
+              // Another card’s overlay closes; this card opens (or stays open).
+              setActiveActionsId(row.id)
             }}
           >
-            {showExpand || (showActions && resolved.length > 0) ? (
-              <div className="mb-2 flex items-center justify-between gap-2">
-                {showExpand && row.canExpand ? (
-                  <ExpandButton
-                    expanded={row.expanded}
-                    label={label}
-                    onToggle={row.toggleExpanded}
-                  />
-                ) : (
-                  <span />
-                )}
-                {showActions && resolved.length > 0 && !overlayOpen ? (
-                  <CardActionsOpenButton
-                    label={`Actions for ${label}`}
-                    onOpen={() => setActiveActionsId(row.id)}
-                  />
-                ) : null}
+            {showExpand && row.canExpand ? (
+              <div
+                className="mb-2"
+                onClick={(event) => {
+                  // Expanding must not open the action overlay.
+                  event.stopPropagation()
+                }}
+              >
+                <ExpandButton
+                  expanded={row.expanded}
+                  label={label}
+                  onToggle={row.toggleExpanded}
+                />
               </div>
             ) : null}
             {columns.map((column) => (
