@@ -20,7 +20,7 @@ type CardActionOverlayProps = {
 /**
  * Absolute full-card phone overlay: action grid plus a smaller Close control.
  * Stays translucent so card content remains visible; does not grow the card.
- * Esc and Close dismiss without trapping focus afterward.
+ * Esc, Close, and taps outside action buttons dismiss without trapping focus.
  * @param props - Actions, appearance, label, and close handler.
  * @returns The overlay panel for one active card.
  */
@@ -54,53 +54,63 @@ export function CardActionOverlay({
     return () => document.removeEventListener('keydown', onKeyDown)
   }, [onClose])
 
+  // Shared look for mobile action controls: light grey edge, at least 1/3 of card height.
+  const actionButtonClassName =
+    'h-full min-h-[33cqh] !border !border-solid !border-slate-300 !bg-white/90'
+
   return (
     <div
       role="dialog"
       aria-modal="true"
       aria-label={`Actions for ${rowLabel}`}
-      className="absolute inset-0 z-20 flex flex-col justify-center gap-2 rounded-lg bg-white/45 p-3 backdrop-blur-[1px]"
-      onClick={(event) => event.stopPropagation()}
+      className="absolute inset-0 z-20 flex [container-type:size] flex-col justify-center gap-2 rounded-lg bg-white/45 p-3 backdrop-blur-[1px]"
+      onClick={(event) => {
+        // Keep the card underneath from reopening; only empty overlay area toggles shut.
+        event.stopPropagation()
+        if ((event.target as HTMLElement).closest('button')) {
+          return
+        }
+        onClose()
+      }}
     >
-      <div className="flex flex-col gap-2">
+      <div className="flex w-full flex-col gap-2">
         {rows.map((row, rowIndex) => (
-          <div
-            key={rowIndex}
-            className="flex flex-wrap items-stretch justify-center gap-2"
-          >
-            {row.map((action) =>
-              appearance === 'labeled' ? (
-                <Button
-                  key={action.id}
-                  size="medium"
-                  color={action.id === 'delete' ? 'error' : 'inherit'}
-                  variant="contained"
-                  disableElevation
-                  startIcon={<span aria-hidden>{action.icon}</span>}
-                  className="min-h-11 min-w-0 flex-1 !bg-white/90"
-                  onClick={() => {
-                    action.onClick()
-                    onClose()
-                  }}
-                >
-                  {action.label}
-                </Button>
-              ) : (
-                <IconButton
-                  key={action.id}
-                  size="large"
-                  color={action.id === 'delete' ? 'error' : 'default'}
-                  aria-label={action.label}
-                  className="min-h-11 min-w-11 flex-1 !bg-white/90"
-                  onClick={() => {
-                    action.onClick()
-                    onClose()
-                  }}
-                >
-                  <span aria-hidden>{action.icon}</span>
-                </IconButton>
-              ),
-            )}
+          <div key={rowIndex} className="flex w-full items-stretch gap-2">
+            {row.map((action) => (
+              // Plain wrapper owns flex growth; MUI styles ignore Tailwind flex on the button.
+              <div key={action.id} className="min-h-[33cqh] min-w-0 flex-1">
+                {appearance === 'labeled' ? (
+                  <Button
+                    fullWidth
+                    size="medium"
+                    color={action.id === 'delete' ? 'error' : 'inherit'}
+                    variant="contained"
+                    disableElevation
+                    startIcon={<span aria-hidden>{action.icon}</span>}
+                    className={actionButtonClassName}
+                    onClick={() => {
+                      action.onClick()
+                      onClose()
+                    }}
+                  >
+                    {action.label}
+                  </Button>
+                ) : (
+                  <IconButton
+                    size="large"
+                    color={action.id === 'delete' ? 'error' : 'default'}
+                    aria-label={action.label}
+                    className={`${actionButtonClassName} !w-full !rounded-md`}
+                    onClick={() => {
+                      action.onClick()
+                      onClose()
+                    }}
+                  >
+                    <span aria-hidden>{action.icon}</span>
+                  </IconButton>
+                )}
+              </div>
+            ))}
           </div>
         ))}
       </div>
