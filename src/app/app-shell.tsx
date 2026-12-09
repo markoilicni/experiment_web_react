@@ -42,9 +42,7 @@ export function AppShell() {
   return (
     <div className="min-h-screen bg-slate-50">
       <AppBar position="static" color="default" elevation={0}>
-        <Toolbar
-          sx={{ justifyContent: 'space-between', flexWrap: 'wrap', gap: 1 }}
-        >
+        <Toolbar sx={{ justifyContent: 'space-between', gap: 1 }}>
           <Typography
             variant="h6"
             component={Link}
@@ -53,7 +51,7 @@ export function AppShell() {
           >
             Experiment
           </Typography>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-1 sm:gap-2">
             {user ? <AppNav role={user.role} /> : null}
             <Button
               color="inherit"
