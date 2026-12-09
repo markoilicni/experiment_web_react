@@ -6,13 +6,13 @@ import {
 } from '@/shared/data-view/action-layout'
 
 describe('resolveActionLayout', () => {
-  it('defaults to inline when actions omit actionLayout', () => {
-    expect(resolveActionLayout({})).toBe('inline')
-    expect(DEFAULT_ACTION_LAYOUT).toBe('inline')
+  it('defaults to overlay when actions omit actionLayout', () => {
+    expect(resolveActionLayout({})).toBe('overlay')
+    expect(DEFAULT_ACTION_LAYOUT).toBe('overlay')
   })
 
-  it('defaults to inline when actions are undefined', () => {
-    expect(resolveActionLayout(undefined)).toBe('inline')
+  it('defaults to overlay when actions are undefined', () => {
+    expect(resolveActionLayout(undefined)).toBe('overlay')
   })
 
   it('returns the configured layout', () => {

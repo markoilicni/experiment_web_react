@@ -52,7 +52,7 @@ export type DataViewActions<T> = {
   appearance?: ActionAppearance
   /**
    * Where actions sit relative to the row.
-   * Defaults to `inline` until a later change flips the shared default.
+   * Defaults to `overlay` so data columns reclaim the trailing track.
    */
   actionLayout?: ActionLayout
   view?: DataViewRowAction<T>

@@ -1,7 +1,7 @@
 import type { ActionLayout, DataViewActions } from '@/shared/data-view/types'
 
-/** Layout used when a view omits `actionLayout` (#9 keeps the reserved column). */
-export const DEFAULT_ACTION_LAYOUT: ActionLayout = 'inline'
+/** Layout used when a view omits `actionLayout` (#78: overlay for every grid). */
+export const DEFAULT_ACTION_LAYOUT: ActionLayout = 'overlay'
 
 /**
  * Picks the actions chrome for a view.

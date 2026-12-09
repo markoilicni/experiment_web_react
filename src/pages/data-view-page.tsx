@@ -57,8 +57,8 @@ export function DataViewPage() {
   const [createMode, setCreateMode] = useState<CreatePresentation>('modal')
   // Icon buttons or buttons with text for row actions.
   const [appearance, setAppearance] = useState<ActionAppearance>('icon')
-  // Reserved Actions column vs trailing overlay (#9 default is inline).
-  const [actionLayout, setActionLayout] = useState<ActionLayout>('inline')
+  // Reserved Actions column vs trailing overlay (#78 default is overlay).
+  const [actionLayout, setActionLayout] = useState<ActionLayout>('overlay')
   // Last row action, announced on the page.
   const [notice, setNotice] = useState('No action yet')
   // Last page that still has rows after a delete or a larger page size.
