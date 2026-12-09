@@ -41,8 +41,20 @@ export type DataViewCustomAction<T> = DataViewRowAction<T> & {
 
 export type ActionAppearance = 'icon' | 'labeled'
 
+/**
+ * How row actions use horizontal space on the shared data view.
+ * `inline` reserves a trailing Actions column. `overlay` draws actions over
+ * the row so data columns can use that space.
+ */
+export type ActionLayout = 'inline' | 'overlay'
+
 export type DataViewActions<T> = {
   appearance?: ActionAppearance
+  /**
+   * Where actions sit relative to the row.
+   * Defaults to `inline` until a later change flips the shared default.
+   */
+  actionLayout?: ActionLayout
   view?: DataViewRowAction<T>
   edit?: DataViewRowAction<T>
   delete?: DataViewRowAction<T>

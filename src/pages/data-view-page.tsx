@@ -15,6 +15,7 @@ import {
 import { DataView } from '@/shared/data-view'
 import type {
   ActionAppearance,
+  ActionLayout,
   DataViewExpansion,
   DataViewFilterState,
   DataViewSort,
@@ -56,6 +57,8 @@ export function DataViewPage() {
   const [createMode, setCreateMode] = useState<CreatePresentation>('modal')
   // Icon buttons or buttons with text for row actions.
   const [appearance, setAppearance] = useState<ActionAppearance>('icon')
+  // Reserved Actions column vs trailing overlay (#9 default is inline).
+  const [actionLayout, setActionLayout] = useState<ActionLayout>('inline')
   // Last row action, announced on the page.
   const [notice, setNotice] = useState('No action yet')
   // Last page that still has rows after a delete or a larger page size.
@@ -178,6 +181,25 @@ export function DataViewPage() {
         <ToggleButton value="icon">Icon</ToggleButton>
         <ToggleButton value="labeled">Labeled</ToggleButton>
       </ToggleButtonGroup>
+      <div className="flex flex-col gap-1">
+        <Typography variant="subtitle2" component="h2">
+          Action layout
+        </Typography>
+        <ToggleButtonGroup
+          exclusive
+          size="small"
+          value={actionLayout}
+          onChange={(_event, value: ActionLayout | null) => {
+            if (value) {
+              setActionLayout(value)
+            }
+          }}
+          aria-label="Action layout"
+        >
+          <ToggleButton value="inline">Inline</ToggleButton>
+          <ToggleButton value="overlay">Overlay</ToggleButton>
+        </ToggleButtonGroup>
+      </div>
       {sortingMode === 'server' ? (
         <Typography component="p">
           sortBy={sorting?.sortBy ?? 'none'} sortOrder=
@@ -217,6 +239,7 @@ export function DataViewPage() {
         expansion={expansion}
         actions={{
           appearance,
+          actionLayout,
           view: {
             permission: true,
             onClick: (row) => setNotice(`View ${row.name}`),

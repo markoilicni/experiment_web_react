@@ -1,4 +1,5 @@
 import { Fragment } from 'react'
+import { reservesActionsColumn } from '@/shared/data-view/action-layout'
 import type { DataViewColumn } from '@/shared/data-view/types'
 import { DetailPanel } from '@/shared/data-view/components/detail-panel'
 import { ExpandButton } from '@/shared/data-view/components/expand-button'
@@ -35,17 +36,23 @@ export function DataViewTable<T extends Record<string, unknown>>({
   actions,
   showExpand,
   showActions,
+  actionLayout,
   rowLabel,
 }: DataViewBodyProps<T>) {
+  // True when the Actions header and cell claim a reserved track.
+  const reserveActions = reservesActionsColumn(showActions, actionLayout)
   // Total <td>/<th> count so an expanded detail row can span the full width.
   const colSpan =
-    columns.length + (showExpand ? 1 : 0) + (showActions ? 1 : 0)
+    columns.length + (showExpand ? 1 : 0) + (reserveActions ? 1 : 0)
 
   // Shared chrome for header and body cells; nowrap keeps one line per cell.
   const headerCell =
     'whitespace-nowrap border-b border-slate-200 bg-slate-100 px-3 py-2 text-left text-sm font-medium text-slate-700'
   const bodyCell =
     'whitespace-nowrap border-b border-slate-100 px-3 py-2 text-sm'
+  // Frosted strip so overlay icons stay readable over trailing cell text.
+  const overlayStrip =
+    'pointer-events-none absolute inset-y-0 right-0 z-10 flex items-center bg-white/95 pl-8 pr-2 opacity-0 transition-opacity group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100'
 
   return (
     <div className="hidden overflow-x-auto rounded-lg bg-white shadow-sm md:block">
@@ -84,7 +91,7 @@ export function DataViewTable<T extends Record<string, unknown>>({
                 </th>
               )
             })}
-            {showActions ? (
+            {reserveActions ? (
               <th className={`${headerCell} text-right`}>Actions</th>
             ) : null}
           </tr>
@@ -92,7 +99,9 @@ export function DataViewTable<T extends Record<string, unknown>>({
         <tbody>
           {rows.map((row) => (
             <Fragment key={row.id}>
-              <tr className={row.depth > 0 ? 'bg-slate-50' : undefined}>
+              <tr
+                className={`group relative ${row.depth > 0 ? 'bg-slate-50' : ''}`}
+              >
                 {showExpand ? (
                   <td className="border-b border-slate-100 px-2 py-1 text-center">
                     {row.canExpand ? (
@@ -117,9 +126,18 @@ export function DataViewTable<T extends Record<string, unknown>>({
                     {column.cell(row.original)}
                   </td>
                 ))}
-                {showActions ? (
+                {reserveActions ? (
                   <td className="whitespace-nowrap border-b border-slate-100 px-2 py-1">
                     <RowActions actions={actions} row={row.original} />
+                  </td>
+                ) : null}
+                {showActions && actionLayout === 'overlay' ? (
+                  <td className="relative w-0 border-b border-slate-100 p-0">
+                    <div
+                      className={`${overlayStrip} ${row.depth > 0 ? 'bg-slate-50/95' : ''}`}
+                    >
+                      <RowActions actions={actions} row={row.original} />
+                    </div>
                   </td>
                 ) : null}
               </tr>

@@ -25,6 +25,7 @@ import type {
   ViewHeader,
   ViewRow,
 } from '@/shared/data-view/components/view-model'
+import { resolveActionLayout } from '@/shared/data-view/action-layout'
 import { filterRows } from '@/shared/data-view/filter-state'
 import type {
   DataViewExpansion,
@@ -149,6 +150,8 @@ export function DataView<T extends Record<string, unknown>>({
   const activePageSize = pageSize === undefined ? internalPageSize : pageSize
   const showExpand = expansion.mode !== 'off'
   const showActions = actions !== undefined
+  // Reserved column vs trailing overlay; defaults via resolveActionLayout.
+  const actionLayout = resolveActionLayout(actions)
   // True when client mode has something to hide. Server mode never hides rows here.
   const filterLocally =
     filteringMode === 'client' && (filterFields?.length ?? 0) > 0
@@ -323,6 +326,7 @@ export function DataView<T extends Record<string, unknown>>({
     actions,
     showExpand,
     showActions,
+    actionLayout,
     rowLabel,
   }
 
