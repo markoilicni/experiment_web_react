@@ -1,96 +1,13 @@
-import DeleteOutlinedIcon from '@mui/icons-material/DeleteOutlined'
-import EditIcon from '@mui/icons-material/Edit'
-import VisibilityIcon from '@mui/icons-material/Visibility'
 import Button from '@mui/material/Button'
 import IconButton from '@mui/material/IconButton'
-import type { ReactNode } from 'react'
-import type {
-  DataViewActions,
-  DataViewCustomAction,
-  DataViewPermission,
-  DataViewRowAction,
-} from '@/shared/data-view/types'
+import { resolveRowActions } from '@/shared/data-view/resolve-row-actions'
+import type { DataViewActions } from '@/shared/data-view/types'
 
-type ResolvedAction = {
-  id: string
-  label: string
-  icon: ReactNode
-  onClick: () => void
-}
-
-function isPermitted<T>(permission: DataViewPermission<T>, row: T) {
-  if (typeof permission === 'function') {
-    return permission(row)
-  }
-  return permission
-}
-
-function builtInAction<T>(
-  id: string,
-  label: string,
-  icon: ReactNode,
-  action: DataViewRowAction<T> | undefined,
-  row: T,
-): ResolvedAction | null {
-  if (!action || !isPermitted(action.permission, row)) {
-    return null
-  }
-  return {
-    id,
-    label,
-    icon,
-    onClick: () => action.onClick(row),
-  }
-}
-
-function customAction<T>(
-  action: DataViewCustomAction<T>,
-  row: T,
-): ResolvedAction | null {
-  if (!isPermitted(action.permission, row)) {
-    return null
-  }
-  return {
-    id: action.id,
-    label: action.label,
-    icon: action.icon,
-    onClick: () => action.onClick(row),
-  }
-}
-
-function resolveActions<T>(
-  actions: DataViewActions<T> | undefined,
-  row: T,
-): ResolvedAction[] {
-  if (!actions) {
-    return []
-  }
-  return [
-    builtInAction(
-      'view',
-      'View',
-      <VisibilityIcon fontSize="small" />,
-      actions.view,
-      row,
-    ),
-    builtInAction(
-      'edit',
-      'Edit',
-      <EditIcon fontSize="small" />,
-      actions.edit,
-      row,
-    ),
-    builtInAction(
-      'delete',
-      'Delete',
-      <DeleteOutlinedIcon fontSize="small" />,
-      actions.delete,
-      row,
-    ),
-    ...(actions.custom ?? []).map((action) => customAction(action, row)),
-  ].filter((action): action is ResolvedAction => action !== null)
-}
-
+/**
+ * Flat strip of permitted row actions for the desktop table (and legacy chrome).
+ * @param props - Actions config and the row they apply to.
+ * @returns Icon or labeled buttons, or null when nothing is permitted.
+ */
 export function RowActions<T>({
   actions,
   row,
@@ -98,10 +15,12 @@ export function RowActions<T>({
   actions: DataViewActions<T> | undefined
   row: T
 }) {
-  const resolved = resolveActions(actions, row)
+  // Permitted actions for this row in view / edit / delete / custom order.
+  const resolved = resolveRowActions(actions, row)
   if (resolved.length === 0) {
     return null
   }
+  // Icon-only is the shared default when the caller omits appearance.
   const appearance = actions?.appearance ?? 'icon'
   return (
     <div className="flex items-center justify-end gap-1">
