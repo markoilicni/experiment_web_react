@@ -31,6 +31,8 @@ export function ViewTopicDialog({ topic, onClose }: ViewTopicDialogProps) {
             <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 py-2 text-sm">
               <dt className="font-medium text-slate-600">Name</dt>
               <dd>{topic.name}</dd>
+              <dt className="font-medium text-slate-600">Slug</dt>
+              <dd>{topic.slug}</dd>
               <dt className="font-medium text-slate-600">Description</dt>
               <dd>{topic.description ?? ''}</dd>
               <dt className="font-medium text-slate-600">Level</dt>

@@ -22,6 +22,7 @@ import { ApiError } from '@/shared/api/errors'
 /** Empty row used when opening the batch form or adding another topic. */
 const EMPTY_ROW: TopicBatchRowValues = {
   name: '',
+  slug: '',
   description: '',
   level: 1,
   isPdp: false,
@@ -115,6 +116,15 @@ export function BatchCreateTopicsForm({
             error={Boolean(errors.rows?.[index]?.name)}
             helperText={errors.rows?.[index]?.name?.message}
             slotProps={{ htmlInput: register(`rows.${index}.name`) }}
+          />
+          <TextField
+            label="Slug"
+            error={Boolean(errors.rows?.[index]?.slug)}
+            helperText={
+              errors.rows?.[index]?.slug?.message ??
+              'Optional; derived from name when blank'
+            }
+            slotProps={{ htmlInput: register(`rows.${index}.slug`) }}
           />
           <TextField
             label="Description"

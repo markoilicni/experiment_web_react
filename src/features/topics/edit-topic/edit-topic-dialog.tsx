@@ -49,6 +49,7 @@ export function EditTopicDialog({
             key={topic.id}
             defaultValues={{
               name: topic.name,
+              slug: topic.slug,
               description: topic.description ?? '',
               level: topic.level,
               isPdp: topic.isPdp,

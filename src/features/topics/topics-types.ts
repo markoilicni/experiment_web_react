@@ -2,6 +2,7 @@
 export type Topic = {
   id: string
   name: string
+  slug: string
   description: string | null
   level: number
   isPdp: boolean
@@ -17,6 +18,7 @@ export type Topic = {
 export type CreateTopicInput = {
   name: string
   level: number
+  slug?: string
   description?: string
   isPdp?: boolean
   content?: unknown
@@ -25,6 +27,7 @@ export type CreateTopicInput = {
 /** Body for `PATCH /api/v1/topics/:id` fields used by this admin UI. */
 export type UpdateTopicInput = {
   name?: string
+  slug?: string
   description?: string | null
   level?: number
   isPdp?: boolean

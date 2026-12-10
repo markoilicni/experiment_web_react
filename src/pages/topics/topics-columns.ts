@@ -15,6 +15,13 @@ export function topicsColumns(): DataViewColumn<Topic>[] {
       cell: (row) => row.name,
     },
     {
+      id: 'slug',
+      header: 'Slug',
+      sortable: true,
+      sortValue: (row) => row.slug,
+      cell: (row) => row.slug,
+    },
+    {
       id: 'description',
       header: 'Description',
       cell: (row) => row.description ?? '',

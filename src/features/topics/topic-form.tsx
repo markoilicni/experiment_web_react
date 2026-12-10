@@ -104,6 +104,15 @@ export function TopicForm({
             slotProps={{ htmlInput: register('name') }}
           />
           <TextField
+            label="Slug"
+            error={Boolean(errors.slug)}
+            helperText={
+              errors.slug?.message ??
+              'Optional kebab-case tag for Testing API; derived from name when blank'
+            }
+            slotProps={{ htmlInput: register('slug') }}
+          />
+          <TextField
             label="Description"
             multiline
             minRows={3}
