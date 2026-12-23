@@ -4,6 +4,7 @@ import Toolbar from '@mui/material/Toolbar'
 import Typography from '@mui/material/Typography'
 import { Link, Outlet } from 'react-router'
 import { AppShell } from '@/app/app-shell'
+import { usesAppShellOnCatalog } from '@/app/uses-app-shell-on-catalog'
 import { useSessionStore } from '@/features/auth/session-store'
 
 /**
@@ -16,7 +17,7 @@ export function PublicCatalogLayout() {
   // Signed-in person, or null when logged out.
   const user = useSessionStore((state) => state.user)
 
-  if (user && !user.mustChangePassword) {
+  if (usesAppShellOnCatalog(user)) {
     return <AppShell />
   }
 

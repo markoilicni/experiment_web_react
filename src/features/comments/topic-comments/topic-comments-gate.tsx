@@ -1,6 +1,7 @@
 import Typography from '@mui/material/Typography'
 import { Link } from 'react-router'
 import { useSessionStore } from '@/features/auth/session-store'
+import { canReadTopicComments } from '@/features/comments/can-read-topic-comments'
 import { TopicCommentsThread } from '@/features/comments/topic-comments/topic-comments-thread'
 
 type TopicCommentsGateProps = {
@@ -18,7 +19,7 @@ export function TopicCommentsGate({ topicId }: TopicCommentsGateProps) {
   // Signed-in person, or null when the catalog page is viewed anonymously.
   const user = useSessionStore((state) => state.user)
 
-  if (!user) {
+  if (!canReadTopicComments(user)) {
     return (
       <section className="flex flex-col gap-2 pt-2">
         <Typography variant="h6" component="h3">
