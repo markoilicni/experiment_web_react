@@ -1,4 +1,5 @@
 import { apiFetch } from '@/shared/api/client'
+import type { TopicImageUpload } from '@/features/topics/topic-content/topic-image-upload'
 import type {
   CreateTopicInput,
   Topic,
@@ -86,5 +87,21 @@ export function updateTopic(id: string, input: UpdateTopicInput) {
 export function deleteTopic(id: string) {
   return apiFetch<void>(`/api/v1/topics/${id}`, {
     method: 'DELETE',
+  })
+}
+
+/**
+ * Uploads one SVG, PNG, or JPEG for a topic. Does not edit `content.images`.
+ * @param topicId - Topic that owns the stored file name prefix.
+ * @param file - Image chosen in the content editor.
+ * @returns The stored name and public URL.
+ */
+export function uploadTopicImage(topicId: string, file: File) {
+  // Multipart body expected by FileInterceptor('file').
+  const body = new FormData()
+  body.append('file', file)
+  return apiFetch<TopicImageUpload>(`/api/v1/topics/${topicId}/images`, {
+    method: 'POST',
+    body,
   })
 }

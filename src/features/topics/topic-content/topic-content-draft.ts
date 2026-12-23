@@ -54,7 +54,7 @@ export function trimTopicResource(resource: TopicResource): TopicResource {
 
 /**
  * Builds the `content` object for `PATCH /topics/:id`.
- * Images already on the draft are persisted unchanged (upload UI is separate).
+ * Images on the draft, including alt edits and removals, are persisted with save.
  * @param draft - Editor values after the user saves.
  * @returns Content JSON matching the documented TopicContent shape.
  */

@@ -3,47 +3,62 @@ import Alert from '@mui/material/Alert'
 import Button from '@mui/material/Button'
 import TextField from '@mui/material/TextField'
 import { useState } from 'react'
-import { Controller, useForm } from 'react-hook-form'
+import { Controller, useForm, useWatch } from 'react-hook-form'
+import { TopicImagesEditor } from '@/features/topics/topic-content/topic-images-editor'
 import { TopicMarkdownEditor } from '@/features/topics/topic-content/topic-markdown-editor'
 import { TopicResourcesEditor } from '@/features/topics/topic-content/topic-resources-editor'
 import {
   topicContentEditorSchema,
   type TopicContentEditorValues,
 } from '@/features/topics/topic-content/topic-content-schema'
-import type { TopicContent } from '@/features/topics/topic-content/topic-content-types'
+import type {
+  TopicContent,
+  TopicImage,
+} from '@/features/topics/topic-content/topic-content-types'
 import { toTopicContentPayload } from '@/features/topics/topic-content/topic-content-draft'
 import { ApiError } from '@/shared/api/errors'
 
 type EditTopicContentFormProps = {
   /** Starting lesson, including any images to persist on save. */
   draft: TopicContent
+  /** True while an image upload is in flight. */
+  uploading: boolean
   /** Called after a successful save so the page can navigate away. */
   onSaved: () => void
   /** Called when the user cancels without saving. */
   onCancel: () => void
   /**
+   * Uploads one image file for this topic.
+   * @param file - Image chosen in the images editor.
+   */
+  onUpload: (file: File) => Promise<TopicImage>
+  /**
    * Persists the content payload.
-   * @param content - Documented lesson JSON, including preserved images.
+   * @param content - Documented lesson JSON, including the current images list.
    */
   onSubmit: (content: TopicContent) => Promise<void>
 }
 
 /**
- * Admin form for summary, markdown, and resources.
- * Existing `content.images` stay on the draft and are sent with the save.
- * @param props - Draft, save handler, and navigation callbacks.
+ * Admin form for summary, markdown, resources, and images.
+ * Image rows stay in local state and are sent with the content save.
+ * @param props - Draft, upload handler, save handler, and navigation callbacks.
  * @returns The content editor form.
  */
 export function EditTopicContentForm({
   draft,
+  uploading,
   onSaved,
   onCancel,
+  onUpload,
   onSubmit,
 }: EditTopicContentFormProps) {
   // API or unexpected error shown above the fields.
   const [formError, setFormError] = useState<string | null>(null)
   // True while the parent mutation is running.
   const [pending, setPending] = useState(false)
+  // Image rows edited on this form and saved with content.
+  const [images, setImages] = useState<TopicImage[]>(draft.images ?? [])
   const {
     control,
     register,
@@ -61,9 +76,11 @@ export function EditTopicContentForm({
       })),
     },
   })
+  // Current markdown, used to warn when a removed image is still embedded.
+  const markdown = useWatch({ control, name: 'markdown' })
 
   /**
-   * Validates, then saves content while keeping draft images.
+   * Validates, then saves content with the current images list.
    * @param values - Values that passed the schema.
    */
   async function onValid(values: TopicContentEditorValues) {
@@ -73,7 +90,7 @@ export function EditTopicContentForm({
       await onSubmit(
         toTopicContentPayload({
           ...values,
-          images: draft.images,
+          images,
         }),
       )
       onSaved()
@@ -140,12 +157,13 @@ export function EditTopicContentForm({
           />
         )}
       />
-      {draft.images && draft.images.length > 0 ? (
-        <Alert severity="info">
-          {draft.images.length} uploaded image
-          {draft.images.length === 1 ? '' : 's'} will be kept when you save.
-        </Alert>
-      ) : null}
+      <TopicImagesEditor
+        images={images}
+        markdown={markdown}
+        uploading={uploading}
+        onUpload={onUpload}
+        onChange={setImages}
+      />
       <div className="flex justify-end gap-2">
         <Button type="button" onClick={onCancel} disabled={pending}>
           Cancel

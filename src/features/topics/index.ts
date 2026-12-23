@@ -6,6 +6,7 @@ export {
   getTopicBySlug,
   listTopics,
   updateTopic,
+  uploadTopicImage,
 } from '@/features/topics/topics-api'
 export {
   invalidateTopics,
@@ -32,6 +33,7 @@ export {
   useCreateTopicsBatch,
   useDeleteTopic,
   useUpdateTopic,
+  useUploadTopicImage,
 } from '@/features/topics/use-topic-mutations'
 export { CreateTopicEntry } from '@/features/topics/create-topic/create-topic-entry'
 export { BatchCreateTopicsEntry } from '@/features/topics/batch-create-topics/batch-create-topics-entry'

@@ -4,6 +4,7 @@ import {
   createTopicsBatch,
   deleteTopic,
   updateTopic,
+  uploadTopicImage,
 } from '@/features/topics/topics-api'
 import { invalidateTopics } from '@/features/topics/topics-keys'
 import type {
@@ -54,6 +55,17 @@ export function useUpdateTopic(topicGroupId: string) {
     mutationFn: ({ id, input }: UpdateTopicVariables) =>
       updateTopic(id, input),
     onSuccess: () => invalidateTopics(client, topicGroupId),
+  })
+}
+
+/**
+ * Uploads one topic image. Content is saved separately by the editor.
+ * @returns The upload mutation.
+ */
+export function useUploadTopicImage() {
+  return useMutation({
+    mutationFn: ({ topicId, file }: { topicId: string; file: File }) =>
+      uploadTopicImage(topicId, file),
   })
 }
 
