@@ -26,6 +26,15 @@ export const topicsKeys = {
   detail(id: string) {
     return [...topicsKeys.all, 'detail', id] as const
   },
+
+  /**
+   * Key for one topic loaded by slug.
+   * @param slug - Canonical topic slug from the route.
+   * @returns The key for that slug lookup.
+   */
+  bySlug(slug: string) {
+    return [...topicsKeys.all, 'by-slug', slug] as const
+  },
 }
 
 /**

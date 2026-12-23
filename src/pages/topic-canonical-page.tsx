@@ -1,0 +1,89 @@
+import CircularProgress from '@mui/material/CircularProgress'
+import Typography from '@mui/material/Typography'
+import { useMemo } from 'react'
+import { Link, useParams } from 'react-router'
+import { TopicCommentsThread } from '@/features/comments'
+import {
+  TopicCanonicalPager,
+  TopicContentView,
+  orderTopicsForCatalog,
+  topicNeighbors,
+  useTopicBySlugQuery,
+  useTopicsQuery,
+} from '@/features/topics'
+import { useTopicGroupQuery } from '@/features/topic-groups'
+
+/**
+ * Auth-required canonical page for one catalog topic.
+ * Shows description, group-order pager, lesson content, comments, and a quiz slot.
+ * @returns The `/topics/:slug` screen.
+ */
+export function TopicCanonicalPage() {
+  // Topic slug from `/topics/:slug`.
+  const { slug = '' } = useParams()
+  // Topic row, including content JSON.
+  const topicQuery = useTopicBySlugQuery(slug)
+  // Group id used to load siblings and the parent group name.
+  const topicGroupId = topicQuery.data?.topicGroupId ?? ''
+  // Parent group for the breadcrumb back to `/topic-groups/:slug`.
+  const topicGroupQuery = useTopicGroupQuery(topicGroupId)
+  // Sibling topics used for prev/next in catalog order.
+  const topicsQuery = useTopicsQuery(topicGroupId)
+
+  // Catalog-ordered siblings for this topic's group.
+  const orderedTopics = useMemo(
+    () => orderTopicsForCatalog(topicsQuery.data ?? []),
+    [topicsQuery.data],
+  )
+  // Previous and next topics around the current slug.
+  const neighbors = topicNeighbors(orderedTopics, slug)
+
+  if (topicQuery.isLoading) {
+    return (
+      <div className="flex justify-center py-8">
+        <CircularProgress />
+      </div>
+    )
+  }
+
+  if (topicQuery.isError || !topicQuery.data) {
+    return (
+      <Typography component="p" color="error">
+        {topicQuery.error instanceof Error
+          ? topicQuery.error.message
+          : 'Topic not found'}
+      </Typography>
+    )
+  }
+
+  // Loaded topic for the heading and lesson.
+  const topic = topicQuery.data
+  // Parent group slug when the group detail has loaded.
+  const groupSlug = topicGroupQuery.data?.slug
+
+  return (
+    <div className="flex flex-col gap-4">
+      {groupSlug ? (
+        <Typography
+          variant="body2"
+          component={Link}
+          to={`/topic-groups/${groupSlug}`}
+          sx={{ color: 'text.secondary', textDecoration: 'none' }}
+        >
+          ← {topicGroupQuery.data?.name ?? 'Topic group'}
+        </Typography>
+      ) : null}
+      <Typography variant="h4" component="h1">
+        {topic.name}
+      </Typography>
+      {topic.description?.trim() ? (
+        <Typography component="p" color="text.secondary">
+          {topic.description}
+        </Typography>
+      ) : null}
+      <TopicCanonicalPager neighbors={neighbors} />
+      <TopicContentView content={topic.content} />
+      <TopicCommentsThread topicId={topic.id} />
+    </div>
+  )
+}

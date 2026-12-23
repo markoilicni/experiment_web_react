@@ -16,6 +16,8 @@ import { DropdownPage } from '@/pages/dropdown-page'
 import { HomePage } from '@/pages/home-page'
 import { LoginPage } from '@/pages/login-page'
 import { MyDisciplineSkillPage } from '@/pages/my-discipline-skill-page'
+import { TopicCanonicalPage } from '@/pages/topic-canonical-page'
+import { TopicGroupCanonicalPage } from '@/pages/topic-group-canonical-page'
 import { TopicGroupTopicsPage } from '@/pages/topic-group-topics-page'
 import { TopicGroupsPage } from '@/pages/topic-groups-page'
 import { UsersPage } from '@/pages/users-page'
@@ -63,9 +65,14 @@ export const router = createBrowserRouter([
               },
               { path: '/topic-groups', element: <TopicGroupsPage /> },
               {
+                path: '/topic-groups/:slug',
+                element: <TopicGroupCanonicalPage />,
+              },
+              {
                 path: '/topic-groups/:topicGroupId/topics',
                 element: <TopicGroupTopicsPage />,
               },
+              { path: '/topics/:slug', element: <TopicCanonicalPage /> },
               { path: '/dev/data-view', element: <DataViewPage /> },
               { path: '/dev/dropdown', element: <DropdownPage /> },
               { path: '/dev/date-picker', element: <DatePickerPage /> },

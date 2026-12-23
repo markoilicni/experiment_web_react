@@ -3,6 +3,7 @@ export {
   createTopicsBatch,
   deleteTopic,
   getTopic,
+  getTopicBySlug,
   listTopics,
   updateTopic,
 } from '@/features/topics/topics-api'
@@ -21,6 +22,7 @@ export type {
 export { canWriteTopics } from '@/features/topics/topic-permissions'
 export { canWriteTopicContentFlags } from '@/features/topics/topic-content-flag-permissions'
 export {
+  useTopicBySlugQuery,
   useTopicQuery,
   useTopicsQuery,
 } from '@/features/topics/use-topics-query'
@@ -51,3 +53,7 @@ export type {
   TopicImage,
   TopicResource,
 } from '@/features/topics/topic-content'
+export { orderTopicsForCatalog } from '@/features/topics/canonical/order-topics-for-catalog'
+export { topicNeighbors } from '@/features/topics/canonical/topic-neighbors'
+export type { TopicNeighbors } from '@/features/topics/canonical/topic-neighbors'
+export { TopicCanonicalPager } from '@/features/topics/canonical/topic-canonical-pager'

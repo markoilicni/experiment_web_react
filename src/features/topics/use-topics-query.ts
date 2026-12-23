@@ -1,5 +1,9 @@
 import { useQuery } from '@tanstack/react-query'
-import { getTopic, listTopics } from '@/features/topics/topics-api'
+import {
+  getTopic,
+  getTopicBySlug,
+  listTopics,
+} from '@/features/topics/topics-api'
 import { topicsKeys } from '@/features/topics/topics-keys'
 
 /**
@@ -25,5 +29,18 @@ export function useTopicQuery(id: string) {
     queryKey: topicsKeys.detail(id),
     queryFn: () => getTopic(id),
     enabled: id.length > 0,
+  })
+}
+
+/**
+ * Loads one topic by slug when the canonical route has a slug.
+ * @param slug - Topic slug from `/topics/:slug`, or empty while missing.
+ * @returns The detail query result.
+ */
+export function useTopicBySlugQuery(slug: string) {
+  return useQuery({
+    queryKey: topicsKeys.bySlug(slug),
+    queryFn: () => getTopicBySlug(slug),
+    enabled: slug.length > 0,
   })
 }

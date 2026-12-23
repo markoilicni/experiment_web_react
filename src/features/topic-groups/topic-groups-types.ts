@@ -2,6 +2,8 @@
 export type TopicGroup = {
   id: string
   name: string
+  /** Unique kebab-case slug used on canonical `/topic-groups/:slug` URLs. */
+  slug: string
   description: string | null
   createdAt: string
   updatedAt: string
