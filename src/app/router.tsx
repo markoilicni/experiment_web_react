@@ -17,6 +17,7 @@ import { HomePage } from '@/pages/home-page'
 import { LoginPage } from '@/pages/login-page'
 import { MyDisciplineSkillPage } from '@/pages/my-discipline-skill-page'
 import { TopicCanonicalPage } from '@/pages/topic-canonical-page'
+import { TopicContentEditPage } from '@/pages/topic-content-edit-page'
 import { TopicGroupCanonicalPage } from '@/pages/topic-group-canonical-page'
 import { TopicGroupTopicsPage } from '@/pages/topic-group-topics-page'
 import { TopicGroupsPage } from '@/pages/topic-groups-page'
@@ -71,6 +72,10 @@ export const router = createBrowserRouter([
               {
                 path: '/topic-groups/:topicGroupId/topics',
                 element: <TopicGroupTopicsPage />,
+              },
+              {
+                path: '/topic-groups/:topicGroupId/topics/:topicId/content',
+                element: <TopicContentEditPage />,
               },
               { path: '/topics/:slug', element: <TopicCanonicalPage /> },
               { path: '/dev/data-view', element: <DataViewPage /> },
