@@ -35,3 +35,19 @@ export { BatchCreateTopicsEntry } from '@/features/topics/batch-create-topics/ba
 export { EditTopicDialog } from '@/features/topics/edit-topic/edit-topic-dialog'
 export { DeleteTopicDialog } from '@/features/topics/delete-topic/delete-topic-dialog'
 export { ViewTopicDialog } from '@/features/topics/view-topic/view-topic-dialog'
+export {
+  isSafeResourceUrl,
+  parseTopicContent,
+  topicAssetUrl,
+  TopicContentImages,
+  TopicContentSummary,
+  TopicContentView,
+  TopicMarkdown,
+  TopicQuizPlaceholder,
+  TopicResourcesList,
+} from '@/features/topics/topic-content'
+export type {
+  TopicContent,
+  TopicImage,
+  TopicResource,
+} from '@/features/topics/topic-content'
