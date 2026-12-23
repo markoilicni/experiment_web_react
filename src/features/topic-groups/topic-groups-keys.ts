@@ -19,6 +19,15 @@ export const topicGroupsKeys = {
   detail(id: string) {
     return [...topicGroupsKeys.all, 'detail', id] as const
   },
+
+  /**
+   * Key for one topic group loaded by slug.
+   * @param slug - Canonical group slug from the route.
+   * @returns The key for that slug lookup.
+   */
+  bySlug(slug: string) {
+    return [...topicGroupsKeys.all, 'by-slug', slug] as const
+  },
 }
 
 /**

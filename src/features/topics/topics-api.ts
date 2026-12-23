@@ -25,6 +25,15 @@ export function getTopic(id: string) {
 }
 
 /**
+ * Loads one topic by its unique slug.
+ * @param slug - Canonical topic slug from `/topics/:slug`.
+ * @returns That topic, including content JSON.
+ */
+export function getTopicBySlug(slug: string) {
+  return apiFetch<Topic>(`/api/v1/topics/by-slug/${encodeURIComponent(slug)}`)
+}
+
+/**
  * Creates one topic under a catalog group. SUPER UI; API also allows PDP.
  * @param topicGroupId - Group that owns the new topic.
  * @param input - Name, level, and optional description / isPdp / content.

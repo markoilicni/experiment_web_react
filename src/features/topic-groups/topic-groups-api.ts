@@ -23,6 +23,17 @@ export function getTopicGroup(id: string) {
 }
 
 /**
+ * Loads one topic group by its unique slug.
+ * @param slug - Canonical group slug from `/topic-groups/:slug`.
+ * @returns That group.
+ */
+export function getTopicGroupBySlug(slug: string) {
+  return apiFetch<TopicGroup>(
+    `/api/v1/topic-groups/by-slug/${encodeURIComponent(slug)}`,
+  )
+}
+
+/**
  * Creates a shared topic group. SUPER only on the API create path.
  * @param input - Name and optional description.
  * @returns The created group.

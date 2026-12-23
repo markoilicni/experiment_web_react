@@ -2,6 +2,7 @@ export {
   createTopicGroup,
   deleteTopicGroup,
   getTopicGroup,
+  getTopicGroupBySlug,
   listTopicGroups,
   updateTopicGroup,
 } from '@/features/topic-groups/topic-groups-api'
@@ -17,6 +18,7 @@ export type {
 } from '@/features/topic-groups/topic-groups-types'
 export { canWriteTopicGroups } from '@/features/topic-groups/topic-group-permissions'
 export {
+  useTopicGroupBySlugQuery,
   useTopicGroupQuery,
   useTopicGroupsQuery,
 } from '@/features/topic-groups/use-topic-groups-query'
@@ -29,3 +31,4 @@ export { CreateTopicGroupEntry } from '@/features/topic-groups/create-topic-grou
 export { EditTopicGroupDialog } from '@/features/topic-groups/edit-topic-group/edit-topic-group-dialog'
 export { DeleteTopicGroupDialog } from '@/features/topic-groups/delete-topic-group/delete-topic-group-dialog'
 export { ViewTopicGroupDialog } from '@/features/topic-groups/view-topic-group/view-topic-group-dialog'
+export { TopicGroupTopicList } from '@/features/topic-groups/canonical/topic-group-topic-list'
