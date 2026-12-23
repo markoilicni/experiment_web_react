@@ -30,3 +30,4 @@ export {
   useUpdateComment,
 } from '@/features/comments/use-comment-mutations'
 export { TopicCommentsThread } from '@/features/comments/topic-comments/topic-comments-thread'
+export { TopicCommentsGate } from '@/features/comments/topic-comments/topic-comments-gate'

@@ -9,7 +9,7 @@ import {
 import { orderTopicsForCatalog, useTopicsQuery } from '@/features/topics'
 
 /**
- * Auth-required canonical page for one topic group.
+ * Public canonical page for one topic group.
  * Lists topic links with PDP topics first, then non-PDP.
  * @returns The `/topic-groups/:slug` screen.
  */

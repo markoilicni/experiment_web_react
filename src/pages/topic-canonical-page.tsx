@@ -2,7 +2,7 @@ import CircularProgress from '@mui/material/CircularProgress'
 import Typography from '@mui/material/Typography'
 import { useMemo } from 'react'
 import { Link, useParams } from 'react-router'
-import { TopicCommentsThread } from '@/features/comments'
+import { TopicCommentsGate } from '@/features/comments'
 import {
   TopicCanonicalPager,
   TopicContentView,
@@ -14,8 +14,9 @@ import {
 import { useTopicGroupQuery } from '@/features/topic-groups'
 
 /**
- * Auth-required canonical page for one catalog topic.
+ * Public canonical page for one catalog topic.
  * Shows description, group-order pager, lesson content, comments, and a quiz slot.
+ * Comments require a signed-in user.
  * @returns The `/topics/:slug` screen.
  */
 export function TopicCanonicalPage() {
@@ -83,7 +84,7 @@ export function TopicCanonicalPage() {
       ) : null}
       <TopicCanonicalPager neighbors={neighbors} />
       <TopicContentView content={topic.content} />
-      <TopicCommentsThread topicId={topic.id} />
+      <TopicCommentsGate topicId={topic.id} />
     </div>
   )
 }
