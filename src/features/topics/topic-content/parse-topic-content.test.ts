@@ -37,6 +37,12 @@ describe('parseTopicResource', () => {
     expect(parseTopicResource({ title: 'MDN' })).toBeNull()
     expect(parseTopicResource({ url: 'https://example.com' })).toBeNull()
   })
+
+  it('drops a row whose url is not http(s)', () => {
+    expect(
+      parseTopicResource({ title: 'Bad', url: 'javascript:alert(1)' }),
+    ).toBeNull()
+  })
 })
 
 describe('parseTopicImage', () => {

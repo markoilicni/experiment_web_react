@@ -1,3 +1,4 @@
+import { isSafeResourceUrl } from '@/features/topics/topic-content/safe-resource-url'
 import type {
   TopicContent,
   TopicImage,
@@ -14,7 +15,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 /**
- * Reads one resource entry. Drops rows that lack a title or url.
+ * Reads one resource entry. Drops rows that lack a title, a url, or an http(s) scheme.
  * @param value - One element of `content.resources`.
  * @returns A resource, or null when the row is unusable.
  */
@@ -26,6 +27,9 @@ export function parseTopicResource(value: unknown): TopicResource | null {
     return null
   }
   if (typeof value.url !== 'string' || value.url.trim().length === 0) {
+    return null
+  }
+  if (!isSafeResourceUrl(value.url)) {
     return null
   }
   // Parsed resource with required title and url.

@@ -1,4 +1,5 @@
 export { parseTopicContent } from '@/features/topics/topic-content/parse-topic-content'
+export { isSafeResourceUrl } from '@/features/topics/topic-content/safe-resource-url'
 export { topicAssetUrl } from '@/features/topics/topic-content/topic-asset-url'
 export type {
   TopicContent,

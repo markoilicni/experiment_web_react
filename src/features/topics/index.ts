@@ -36,6 +36,7 @@ export { EditTopicDialog } from '@/features/topics/edit-topic/edit-topic-dialog'
 export { DeleteTopicDialog } from '@/features/topics/delete-topic/delete-topic-dialog'
 export { ViewTopicDialog } from '@/features/topics/view-topic/view-topic-dialog'
 export {
+  isSafeResourceUrl,
   parseTopicContent,
   topicAssetUrl,
   TopicContentImages,
