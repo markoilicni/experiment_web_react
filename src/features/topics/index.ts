@@ -21,6 +21,7 @@ export type {
 } from '@/features/topics/topics-types'
 export { canWriteTopics } from '@/features/topics/topic-permissions'
 export { canWriteTopicContentFlags } from '@/features/topics/topic-content-flag-permissions'
+export { canWriteTopicContent } from '@/features/topics/topic-content-permissions'
 export {
   useTopicBySlugQuery,
   useTopicQuery,
@@ -57,3 +58,4 @@ export { orderTopicsForCatalog } from '@/features/topics/canonical/order-topics-
 export { topicNeighbors } from '@/features/topics/canonical/topic-neighbors'
 export type { TopicNeighbors } from '@/features/topics/canonical/topic-neighbors'
 export { TopicCanonicalPager } from '@/features/topics/canonical/topic-canonical-pager'
+export { EditTopicContentForm } from '@/features/topics/edit-topic-content/edit-topic-content-form'

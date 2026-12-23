@@ -1,7 +1,8 @@
+import EditNoteIcon from '@mui/icons-material/EditNote'
 import CircularProgress from '@mui/material/CircularProgress'
 import Typography from '@mui/material/Typography'
 import { useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, useNavigate, useParams } from 'react-router'
 import { useSessionStore } from '@/features/auth/session-store'
 import { useTopicGroupQuery } from '@/features/topic-groups'
 import {
@@ -10,6 +11,7 @@ import {
   DeleteTopicDialog,
   EditTopicDialog,
   ViewTopicDialog,
+  canWriteTopicContent,
   canWriteTopicContentFlags,
   canWriteTopics,
   useTopicsQuery,
@@ -27,12 +29,16 @@ import type { DataViewSort } from '@/shared/data-view'
 export function TopicGroupTopicsPage() {
   // Topic group id from `/topic-groups/:topicGroupId/topics`.
   const { topicGroupId = '' } = useParams()
+  // Sends the browser to the dedicated content editor.
+  const navigate = useNavigate()
   // Role used for write actions.
   const role = useSessionStore((state) => state.user?.role)
   // True when create, catalog edit, and delete are allowed (SUPER).
   const canWriteCatalog = canWriteTopics(role)
   // True when content-update flags may be edited (SUPER / MANAGER).
   const canWriteFlags = canWriteTopicContentFlags(role)
+  // True when the lesson content editor may be opened (SUPER / PDP).
+  const canEditContent = canWriteTopicContent(role)
   // True when the edit action should appear for this role.
   const canEdit = canWriteCatalog || canWriteFlags
 
@@ -129,6 +135,18 @@ export function TopicGroupTopicsPage() {
               permission: () => canWriteCatalog,
               onClick: (row) => setDeleted(row),
             },
+            custom: [
+              {
+                id: 'edit-content',
+                label: 'Edit content',
+                icon: <EditNoteIcon fontSize="small" />,
+                permission: () => canEditContent,
+                onClick: (row) =>
+                  navigate(
+                    `/topic-groups/${topicGroupId}/topics/${row.id}/content`,
+                  ),
+              },
+            ],
           }}
           create={{
             canCreate: false,

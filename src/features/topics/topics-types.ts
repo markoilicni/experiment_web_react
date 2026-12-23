@@ -33,6 +33,8 @@ export type UpdateTopicInput = {
   isPdp?: boolean
   needsContentUpdate?: boolean
   contentUpdateNote?: string | null
+  /** Documented lesson JSON, or null to clear stored content. */
+  content?: unknown
 }
 
 /** Identifies the topic and the patch to send. */
