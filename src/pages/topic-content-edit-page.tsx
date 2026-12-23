@@ -5,7 +5,11 @@ import { useSessionStore } from '@/features/auth/session-store'
 import { EditTopicContentForm } from '@/features/topics/edit-topic-content/edit-topic-content-form'
 import { topicContentDraft } from '@/features/topics/topic-content/topic-content-draft'
 import { canWriteTopicContent } from '@/features/topics/topic-content-permissions'
-import { useTopicQuery, useUpdateTopic } from '@/features/topics'
+import {
+  useTopicQuery,
+  useUpdateTopic,
+  useUploadTopicImage,
+} from '@/features/topics'
 
 /**
  * Dedicated admin page for editing one topic's `content` JSON.
@@ -25,6 +29,8 @@ export function TopicContentEditPage() {
   const topicQuery = useTopicQuery(topicId)
   // Patches `{ content }` and refreshes catalog caches.
   const mutation = useUpdateTopic(topicGroupId)
+  // Uploads a file; the editor then adds `{ name }` to content.images.
+  const uploadMutation = useUploadTopicImage()
 
   if (!allowed) {
     return (
@@ -75,8 +81,17 @@ export function TopicContentEditPage() {
       <EditTopicContentForm
         key={topic.id}
         draft={draft}
+        uploading={uploadMutation.isPending}
         onCancel={() => navigate(listPath)}
         onSaved={() => navigate(listPath)}
+        onUpload={async (file) => {
+          // Stored file from POST /topics/:id/images.
+          const uploaded = await uploadMutation.mutateAsync({
+            topicId: topic.id,
+            file,
+          })
+          return { name: uploaded.name }
+        }}
         onSubmit={async (content) => {
           await mutation.mutateAsync({
             id: topic.id,

@@ -65,7 +65,12 @@ export async function apiFetch<T>(
   const { auth = true, retry = true, headers: initHeaders, ...init } = options
   const headers = new Headers(initHeaders)
 
-  if (init.body != null && !headers.has('Content-Type')) {
+  // FormData must keep the browser multipart boundary; JSON is the default otherwise.
+  if (
+    init.body != null &&
+    !(init.body instanceof FormData) &&
+    !headers.has('Content-Type')
+  ) {
     headers.set('Content-Type', 'application/json')
   }
 
