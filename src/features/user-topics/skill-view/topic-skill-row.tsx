@@ -1,3 +1,4 @@
+import Button from '@mui/material/Button'
 import Checkbox from '@mui/material/Checkbox'
 import Collapse from '@mui/material/Collapse'
 import FormControlLabel from '@mui/material/FormControlLabel'
@@ -5,7 +6,9 @@ import IconButton from '@mui/material/IconButton'
 import Typography from '@mui/material/Typography'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import { useState } from 'react'
+import { Link } from 'react-router'
 import type { Topic } from '@/features/topics'
+import { TopicSkillDetails } from '@/features/user-topics/skill-view/topic-skill-details'
 
 type TopicSkillRowProps = {
   /** Effective topic shown in this row. */
@@ -24,7 +27,8 @@ type TopicSkillRowProps = {
 }
 
 /**
- * One effective topic: skill checkbox plus expandable description.
+ * One effective topic: skill checkbox, expandable lesson, and a View link
+ * to the canonical topic page.
  * @param props - Topic, skill state, and write handlers.
  * @returns The topic skill row.
  */
@@ -35,7 +39,7 @@ export function TopicSkillRow({
   pending,
   onCheckedChange,
 }: TopicSkillRowProps) {
-  // Whether the description / level panel is open.
+  // Whether the lesson / comments panel is open.
   const [expanded, setExpanded] = useState(false)
 
   return (
@@ -61,6 +65,14 @@ export function TopicSkillRow({
             </span>
           }
         />
+        <Button
+          component={Link}
+          to={`/topics/${topic.slug}`}
+          size="small"
+          sx={{ mt: 0.5 }}
+        >
+          View
+        </Button>
         <IconButton
           aria-label={
             expanded
@@ -79,16 +91,7 @@ export function TopicSkillRow({
         </IconButton>
       </div>
       <Collapse in={expanded}>
-        <div className="flex flex-col gap-1 pl-10 pb-1">
-          <Typography variant="body2" color="text.secondary">
-            {topic.description?.trim()
-              ? topic.description
-              : 'No description yet.'}
-          </Typography>
-          <Typography variant="caption" color="text.secondary">
-            Content page coming later.
-          </Typography>
-        </div>
+        {expanded ? <TopicSkillDetails topic={topic} /> : null}
       </Collapse>
     </div>
   )
