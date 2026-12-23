@@ -207,6 +207,8 @@ Shared helpers live under `shared/auth` (e.g. `useCan`, `<CanAccess roles={...}>
 | Route | Purpose | Roles |
 | --- | --- | --- |
 | `/login` | Username + password login | anonymous |
+| `/topics/:slug` | Canonical topic lesson | anonymous (comments require login) |
+| `/topic-groups/:slug` | Canonical topic-group catalog | anonymous |
 
 ### Authenticated shell
 
@@ -235,7 +237,7 @@ Exact path names can be adjusted at scaffold time; keep feature boundaries stabl
 
 Confirmed out of scope for the first React slice:
 
-- Next.js / SSR (Point 4)  
+- Next.js / SSR (Point 4). Public catalog pages stay client-rendered in this Vite SPA; a later Point 4 architecture change can SSR the same routes.  
 - Angular twin (Point 3) / Vue (Point 5)  
 - OpenAPI codegen (AD-R04 rejected it for now)  
 - Redux or Context-as-global-server-store  
@@ -273,3 +275,4 @@ Default local seed for manual UI testing: `superadmin` / `super/1234` (SUPER).
 | Date | Change |
 | --- | --- |
 | 2026-09-29 | Initial decisions from collaborative Q&A; document status → Accepted (phase 1 React SPA) |
+| 2026-12-23 | Public canonical topic and topic-group pages; SSR deferred to Point 4 |

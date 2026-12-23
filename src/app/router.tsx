@@ -7,6 +7,7 @@ import {
   RequireMustChangePassword,
   RequirePasswordChanged,
 } from '@/app/route-guards'
+import { PublicCatalogLayout } from '@/app/public-catalog-layout'
 import { ChangePasswordPage } from '@/pages/change-password-page'
 import { DataViewPage } from '@/pages/data-view-page'
 import { DatePickerPage } from '@/pages/date-picker-page'
@@ -24,6 +25,16 @@ import { TopicGroupsPage } from '@/pages/topic-groups-page'
 import { UsersPage } from '@/pages/users-page'
 
 export const router = createBrowserRouter([
+  {
+    element: <PublicCatalogLayout />,
+    children: [
+      {
+        path: '/topic-groups/:slug',
+        element: <TopicGroupCanonicalPage />,
+      },
+      { path: '/topics/:slug', element: <TopicCanonicalPage /> },
+    ],
+  },
   {
     element: <GuestOnly />,
     children: [
@@ -66,10 +77,6 @@ export const router = createBrowserRouter([
               },
               { path: '/topic-groups', element: <TopicGroupsPage /> },
               {
-                path: '/topic-groups/:slug',
-                element: <TopicGroupCanonicalPage />,
-              },
-              {
                 path: '/topic-groups/:topicGroupId/topics',
                 element: <TopicGroupTopicsPage />,
               },
@@ -77,7 +84,6 @@ export const router = createBrowserRouter([
                 path: '/topic-groups/:topicGroupId/topics/:topicId/content',
                 element: <TopicContentEditPage />,
               },
-              { path: '/topics/:slug', element: <TopicCanonicalPage /> },
               { path: '/dev/data-view', element: <DataViewPage /> },
               { path: '/dev/dropdown', element: <DropdownPage /> },
               { path: '/dev/date-picker', element: <DatePickerPage /> },
