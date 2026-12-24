@@ -1,5 +1,7 @@
+import { createElement } from 'react'
 import type { TopicGroup } from '@/features/topic-groups'
 import type { DataViewColumn } from '@/shared/data-view'
+import { TruncatedText } from '@/shared/truncated-text'
 
 /**
  * Columns for the shared topic-group catalog table.
@@ -17,7 +19,8 @@ export function topicGroupsColumns(): DataViewColumn<TopicGroup>[] {
     {
       id: 'description',
       header: 'Description',
-      cell: (row) => row.description ?? '',
+      cell: (row) =>
+        createElement(TruncatedText, { text: row.description ?? '' }),
     },
   ]
 }

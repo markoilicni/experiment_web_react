@@ -136,6 +136,7 @@ export function DisciplineSkillAccordion({
           {links.map((link) => (
             <TopicGroupSkillPanel
               key={link.id}
+              disciplineId={disciplineId}
               link={link}
               excludedTopicIds={excludedTopicIds}
               checkedTopicIds={checkedTopicIds}
