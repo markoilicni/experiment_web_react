@@ -4,9 +4,9 @@ import FormControlLabel from '@mui/material/FormControlLabel'
 import IconButton from '@mui/material/IconButton'
 import Typography from '@mui/material/Typography'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
-import { useState } from 'react'
 import type { Topic } from '@/features/topics'
 import { TopicSkillDetails } from '@/features/user-topics/skill-view/topic-skill-details'
+import { useSkillExpandFlag } from '@/features/user-topics/skill-view/use-skill-expand-flag'
 
 type TopicSkillRowProps = {
   /** Effective topic shown in this row. */
@@ -40,8 +40,12 @@ export function TopicSkillRow({
   pending,
   onCheckedChange,
 }: TopicSkillRowProps) {
-  // Whether the lesson / comments panel is open.
-  const [expanded, setExpanded] = useState(false)
+  // Whether the lesson / comments panel is open, restored from this tab's session.
+  const [expanded, setExpanded] = useSkillExpandFlag(
+    disciplineId,
+    'topic',
+    topic.id,
+  )
   // Non-PDP rows use a light yellow so they stand out from PDP topics.
   const rowBackground = topic.isPdp
     ? expanded
@@ -103,7 +107,7 @@ export function TopicSkillRow({
               : `Show details for ${topic.name}`
           }
           aria-expanded={expanded}
-          onClick={() => setExpanded((open) => !open)}
+          onClick={() => setExpanded(!expanded)}
           sx={{
             width: { xs: 48, md: 40 },
             height: { xs: 48, md: 40 },

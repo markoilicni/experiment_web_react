@@ -5,13 +5,13 @@ import CircularProgress from '@mui/material/CircularProgress'
 import Typography from '@mui/material/Typography'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import { useQuery } from '@tanstack/react-query'
-import { useState } from 'react'
 import type { DisciplineTopicGroupLink } from '@/features/disciplines/curriculum/curriculum-types'
 import { listTopics } from '@/features/topics'
 import { topicsKeys } from '@/features/topics/topics-keys'
 import { filterEffectiveTopics } from '@/features/user-topics/skill-view/effective-topics'
 import { orderTopicsForSkillView } from '@/features/user-topics/skill-view/order-topics-for-skill-view'
 import { TopicSkillRow } from '@/features/user-topics/skill-view/topic-skill-row'
+import { useSkillExpandFlag } from '@/features/user-topics/skill-view/use-skill-expand-flag'
 import { useSetUserTopic } from '@/features/user-topics/use-user-topic-mutations'
 
 type TopicGroupSkillPanelProps = {
@@ -49,16 +49,16 @@ export function TopicGroupSkillPanel({
   })
   // Writes check / uncheck for the subject.
   const setSkill = useSetUserTopic()
-  // True while this group panel is open.
-  const [expanded, setExpanded] = useState(false)
+  // True while this group panel is open, restored from this tab's session.
+  const [expanded, setExpanded] = useSkillExpandFlag(
+    disciplineId,
+    'group',
+    link.topicGroupId,
+  )
 
   // Topics that pass maxLevel and are not excluded, PDP first, then lower level.
   const effectiveTopics = orderTopicsForSkillView(
-    filterEffectiveTopics(
-      topicsQuery.data ?? [],
-      link,
-      excludedTopicIds,
-    ),
+    filterEffectiveTopics(topicsQuery.data ?? [], link, excludedTopicIds),
   )
 
   return (
