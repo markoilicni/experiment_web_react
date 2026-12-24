@@ -8,8 +8,11 @@ import { useQuery } from '@tanstack/react-query'
 import type { DisciplineTopicGroupLink } from '@/features/disciplines/curriculum/curriculum-types'
 import { listTopics } from '@/features/topics'
 import { topicsKeys } from '@/features/topics/topics-keys'
-import { filterEffectiveTopics } from '@/features/user-topics/skill-view/effective-topics'
-import { orderTopicsForSkillView } from '@/features/user-topics/skill-view/order-topics-for-skill-view'
+import {
+  isSkillTopicFilterActive,
+  skillGroupTopicsForView,
+  type SkillTopicFilter,
+} from '@/features/user-topics/skill-view/skill-topic-filter'
 import { TopicSkillRow } from '@/features/user-topics/skill-view/topic-skill-row'
 import { useSkillExpandFlag } from '@/features/user-topics/skill-view/use-skill-expand-flag'
 import { useSetUserTopic } from '@/features/user-topics/use-user-topic-mutations'
@@ -27,12 +30,14 @@ type TopicGroupSkillPanelProps = {
   subjectUserId: string
   /** True when checkboxes accept writes. */
   canWrite: boolean
+  /** PDP and checked filters applied to topics in this group. */
+  filter: SkillTopicFilter
 }
 
 /**
  * Accordion section for one linked topic group and its effective topics.
- * @param props - Discipline id, link, exclusions, skill state, and write gate.
- * @returns One accordion panel.
+ * @param props - Discipline id, link, exclusions, skill state, write gate, and filters.
+ * @returns One accordion panel, or null when filters hide every topic.
  */
 export function TopicGroupSkillPanel({
   disciplineId,
@@ -41,6 +46,7 @@ export function TopicGroupSkillPanel({
   checkedTopicIds,
   subjectUserId,
   canWrite,
+  filter,
 }: TopicGroupSkillPanelProps) {
   // Loads catalog topics for this group when the panel can expand.
   const topicsQuery = useQuery({
@@ -56,10 +62,24 @@ export function TopicGroupSkillPanel({
     link.topicGroupId,
   )
 
-  // Topics that pass maxLevel and are not excluded, PDP first, then lower level.
-  const effectiveTopics = orderTopicsForSkillView(
-    filterEffectiveTopics(topicsQuery.data ?? [], link, excludedTopicIds),
+  // Topics that pass the curriculum, skill-view order, and the active filters.
+  const visibleTopics = skillGroupTopicsForView(
+    topicsQuery.data ?? [],
+    link,
+    excludedTopicIds,
+    filter,
+    checkedTopicIds,
   )
+  // True when a filter is on and this loaded group has nothing left to show.
+  const hiddenByFilter =
+    isSkillTopicFilterActive(filter) &&
+    !topicsQuery.isLoading &&
+    !topicsQuery.isError &&
+    visibleTopics.length === 0
+
+  if (hiddenByFilter) {
+    return null
+  }
 
   return (
     <Accordion
@@ -118,12 +138,12 @@ export function TopicGroupSkillPanel({
                 : 'Failed to load topics'}
             </Typography>
           ) : null}
-          {!topicsQuery.isLoading && effectiveTopics.length === 0 ? (
+          {!topicsQuery.isLoading && visibleTopics.length === 0 ? (
             <Typography variant="body2" color="text.secondary">
               No effective topics in this group.
             </Typography>
           ) : null}
-          {effectiveTopics.map((topic) => (
+          {visibleTopics.map((topic) => (
             <TopicSkillRow
               key={topic.id}
               topic={topic}

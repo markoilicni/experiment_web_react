@@ -1,14 +1,24 @@
 import Alert from '@mui/material/Alert'
 import CircularProgress from '@mui/material/CircularProgress'
 import Typography from '@mui/material/Typography'
-import { useMemo } from 'react'
+import { useQueries } from '@tanstack/react-query'
+import { useMemo, useState } from 'react'
 import { useSessionStore } from '@/features/auth/session-store'
 import {
   useDisciplineTopicGroupsQuery,
   useTopicExclusionsQuery,
 } from '@/features/disciplines/curriculum/use-curriculum-query'
+import { listTopics } from '@/features/topics'
+import { topicsKeys } from '@/features/topics/topics-keys'
 import { useUserDisciplinesQuery } from '@/features/user-disciplines'
 import { canWriteUserTopic } from '@/features/user-topics/can-write-user-topic'
+import {
+  emptySkillTopicFilter,
+  isSkillTopicFilterActive,
+  skillGroupTopicsForView,
+  type SkillTopicFilter,
+} from '@/features/user-topics/skill-view/skill-topic-filter'
+import { SkillTopicFilters } from '@/features/user-topics/skill-view/skill-topic-filters'
 import { TopicGroupSkillPanel } from '@/features/user-topics/skill-view/topic-group-skill-panel'
 import { useUserTopicsQuery } from '@/features/user-topics/use-user-topics-query'
 
@@ -39,6 +49,10 @@ export function DisciplineSkillAccordion({
   const exclusionsQuery = useTopicExclusionsQuery(disciplineId)
   // Checked skills already effective in this discipline.
   const skillsQuery = useUserTopicsQuery(subjectUserId, disciplineId)
+  // PDP and checked filters; ALL is the default and is not persisted.
+  const [filter, setFilter] = useState<SkillTopicFilter>(() =>
+    emptySkillTopicFilter(),
+  )
 
   // Assignment row for this discipline, when the user has one.
   const assignment = useMemo(
@@ -66,6 +80,16 @@ export function DisciplineSkillAccordion({
     }
     return ids
   }, [exclusionsQuery.data])
+
+  // Linked groups in API order (PDP links first). Empty until the links query loads.
+  const links = linksQuery.data ?? []
+  // Catalog topics for each linked group, used to hide groups that filters empty.
+  const groupTopicQueries = useQueries({
+    queries: links.map((link) => ({
+      queryKey: topicsKeys.list(link.topicGroupId),
+      queryFn: () => listTopics(link.topicGroupId),
+    })),
+  })
 
   // True when the UI may write skills for this subject/discipline.
   const canWrite = canWriteUserTopic(
@@ -117,8 +141,33 @@ export function DisciplineSkillAccordion({
     )
   }
 
-  // Linked groups in API order (PDP links first).
-  const links = linksQuery.data ?? []
+  // True when PDP, CHECKED, or NOT CHECKED is narrowing the accordion.
+  const filterActive = isSkillTopicFilterActive(filter)
+  // True while any linked group's topics are still loading.
+  const groupTopicsLoading = groupTopicQueries.some((query) => query.isLoading)
+  // Groups that still have at least one topic after the active filters.
+  const visibleLinks = links.filter((link, index) => {
+    if (!filterActive) {
+      return true
+    }
+    // Query result for this linked group.
+    const query = groupTopicQueries[index]
+    if (query == null || query.isLoading || query.isError) {
+      return true
+    }
+    return (
+      skillGroupTopicsForView(
+        query.data ?? [],
+        link,
+        excludedTopicIds,
+        filter,
+        checkedTopicIds,
+      ).length > 0
+    )
+  })
+  // True when filters hid every loaded group.
+  const noFilterMatches =
+    filterActive && !groupTopicsLoading && visibleLinks.length === 0
 
   return (
     <div className="flex flex-col gap-3">
@@ -132,19 +181,29 @@ export function DisciplineSkillAccordion({
           No topic groups are linked to this discipline yet.
         </Typography>
       ) : (
-        <div className="flex flex-col border-y border-slate-200">
-          {links.map((link) => (
-            <TopicGroupSkillPanel
-              key={link.id}
-              disciplineId={disciplineId}
-              link={link}
-              excludedTopicIds={excludedTopicIds}
-              checkedTopicIds={checkedTopicIds}
-              subjectUserId={subjectUserId}
-              canWrite={canWrite}
-            />
-          ))}
-        </div>
+        <>
+          <SkillTopicFilters value={filter} onChange={setFilter} />
+          {noFilterMatches ? (
+            <Typography variant="body2" color="text.secondary">
+              No topics match these filters.
+            </Typography>
+          ) : (
+            <div className="flex flex-col border-y border-slate-200">
+              {visibleLinks.map((link) => (
+                <TopicGroupSkillPanel
+                  key={link.id}
+                  disciplineId={disciplineId}
+                  link={link}
+                  excludedTopicIds={excludedTopicIds}
+                  checkedTopicIds={checkedTopicIds}
+                  subjectUserId={subjectUserId}
+                  canWrite={canWrite}
+                  filter={filter}
+                />
+              ))}
+            </div>
+          )}
+        </>
       )}
     </div>
   )
