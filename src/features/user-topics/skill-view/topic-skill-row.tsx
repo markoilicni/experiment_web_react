@@ -8,11 +8,14 @@ import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import type { Topic } from '@/features/topics'
+import { topicCanonicalPath } from '@/features/topics/canonical/topic-canonical-path'
 import { TopicSkillDetails } from '@/features/user-topics/skill-view/topic-skill-details'
 
 type TopicSkillRowProps = {
   /** Effective topic shown in this row. */
   topic: Topic
+  /** Discipline skill page that should reopen after View. */
+  disciplineId: string
   /** True when the signed-in user has this skill checked. */
   checked: boolean
   /** True when the checkbox accepts writes. */
@@ -29,11 +32,12 @@ type TopicSkillRowProps = {
 /**
  * One effective topic: skill checkbox, expandable lesson, and a View link
  * to the canonical topic page.
- * @param props - Topic, skill state, and write handlers.
+ * @param props - Topic, discipline return id, skill state, and write handlers.
  * @returns The topic skill row.
  */
 export function TopicSkillRow({
   topic,
+  disciplineId,
   checked,
   canWrite,
   pending,
@@ -41,10 +45,16 @@ export function TopicSkillRow({
 }: TopicSkillRowProps) {
   // Whether the lesson / comments panel is open.
   const [expanded, setExpanded] = useState(false)
+  // Canonical topic URL that remembers this discipline skill page.
+  const viewTo = topicCanonicalPath(topic.slug, disciplineId)
 
   return (
-    <div className="flex flex-col gap-1 border-t border-slate-200 py-2 first:border-t-0">
-      <div className="flex items-start gap-1">
+    <div
+      className={`flex flex-col gap-1 border-t border-slate-200 py-2 first:border-t-0 ${
+        expanded ? 'bg-slate-100' : ''
+      }`}
+    >
+      <div className={`flex items-start gap-1 ${expanded ? 'px-2' : ''}`}>
         <FormControlLabel
           className="min-w-0 flex-1"
           control={
@@ -56,7 +66,11 @@ export function TopicSkillRow({
           }
           label={
             <span className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-              <Typography component="span" variant="body1">
+              <Typography
+                component="span"
+                variant="body1"
+                sx={{ fontWeight: expanded ? 700 : 400 }}
+              >
                 {topic.name}
               </Typography>
               <Typography component="span" variant="body2" color="text.secondary">
@@ -67,7 +81,7 @@ export function TopicSkillRow({
         />
         <Button
           component={Link}
-          to={`/topics/${topic.slug}`}
+          to={viewTo}
           size="small"
           sx={{ mt: 0.5 }}
         >
@@ -91,7 +105,13 @@ export function TopicSkillRow({
         </IconButton>
       </div>
       <Collapse in={expanded}>
-        {expanded ? <TopicSkillDetails topic={topic} /> : null}
+        {expanded ? (
+          <div className="px-2 pb-2 pt-1">
+            <div className="rounded border border-slate-200 bg-slate-100 p-3">
+              <TopicSkillDetails topic={topic} />
+            </div>
+          </div>
+        ) : null}
       </Collapse>
     </div>
   )

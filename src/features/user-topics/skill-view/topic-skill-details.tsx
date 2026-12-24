@@ -14,7 +14,7 @@ type TopicSkillDetailsProps = {
  */
 export function TopicSkillDetails({ topic }: TopicSkillDetailsProps) {
   return (
-    <div className="flex flex-col gap-3 pl-10 pb-1">
+    <div className="flex flex-col gap-3">
       <Typography variant="body2" color="text.secondary">
         {topic.description?.trim()
           ? topic.description

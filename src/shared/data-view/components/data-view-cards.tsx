@@ -71,7 +71,7 @@ export function DataViewCards<T extends Record<string, unknown>>({
                 className="flex items-start justify-between gap-4 py-1"
               >
                 <span className="text-sm text-slate-500">{column.header}</span>
-                <span className="text-right text-sm">
+                <span className="min-w-0 flex-1 overflow-hidden text-right text-sm">
                   {column.cell(row.original)}
                 </span>
               </div>

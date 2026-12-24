@@ -60,4 +60,10 @@ export { orderTopicsForCatalog } from '@/features/topics/canonical/order-topics-
 export { topicNeighbors } from '@/features/topics/canonical/topic-neighbors'
 export type { TopicNeighbors } from '@/features/topics/canonical/topic-neighbors'
 export { TopicCanonicalPager } from '@/features/topics/canonical/topic-canonical-pager'
+export {
+  disciplineSkillPath,
+  FROM_DISCIPLINE_QUERY,
+  readFromDisciplineId,
+  topicCanonicalPath,
+} from '@/features/topics/canonical/topic-canonical-path'
 export { EditTopicContentForm } from '@/features/topics/edit-topic-content/edit-topic-content-form'

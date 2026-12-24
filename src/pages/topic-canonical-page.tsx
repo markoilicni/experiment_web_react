@@ -1,7 +1,7 @@
 import CircularProgress from '@mui/material/CircularProgress'
 import Typography from '@mui/material/Typography'
 import { useMemo } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, useParams, useSearchParams } from 'react-router'
 import { TopicCommentsGate } from '@/features/comments'
 import {
   TopicCanonicalPager,
@@ -11,17 +11,25 @@ import {
   useTopicBySlugQuery,
   useTopicsQuery,
 } from '@/features/topics'
+import {
+  disciplineSkillPath,
+  readFromDisciplineId,
+} from '@/features/topics/canonical/topic-canonical-path'
 import { useTopicGroupQuery } from '@/features/topic-groups'
 
 /**
  * Public canonical page for one catalog topic.
  * Shows description, group-order pager, lesson content, comments, and a quiz slot.
- * Comments require a signed-in user.
+ * Comments require a signed-in user. `fromDiscipline` adds a back link to that skill page.
  * @returns The `/topics/:slug` screen.
  */
 export function TopicCanonicalPage() {
   // Topic slug from `/topics/:slug`.
   const { slug = '' } = useParams()
+  // Query string that may carry the discipline skill return path.
+  const [searchParams] = useSearchParams()
+  // Discipline id to reopen after View, or null on a plain catalog visit.
+  const fromDisciplineId = readFromDisciplineId(searchParams.toString())
   // Topic row, including content JSON.
   const topicQuery = useTopicBySlugQuery(slug)
   // Group id used to load siblings and the parent group name.
@@ -64,6 +72,16 @@ export function TopicCanonicalPage() {
 
   return (
     <div className="flex flex-col gap-4">
+      {fromDisciplineId ? (
+        <Typography
+          variant="body2"
+          component={Link}
+          to={disciplineSkillPath(fromDisciplineId)}
+          sx={{ color: 'text.secondary', textDecoration: 'none' }}
+        >
+          ← Discipline
+        </Typography>
+      ) : null}
       {groupSlug ? (
         <Typography
           variant="body2"
@@ -82,7 +100,10 @@ export function TopicCanonicalPage() {
           {topic.description}
         </Typography>
       ) : null}
-      <TopicCanonicalPager neighbors={neighbors} />
+      <TopicCanonicalPager
+        neighbors={neighbors}
+        fromDisciplineId={fromDisciplineId}
+      />
       <TopicContentView content={topic.content} />
       <TopicCommentsGate topicId={topic.id} />
     </div>
