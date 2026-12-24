@@ -69,11 +69,18 @@ export function TopicSkillRow({
               <Typography
                 component="span"
                 variant="body1"
-                sx={{ fontWeight: expanded ? 700 : 400 }}
+                sx={{
+                  fontSize: '1.125rem',
+                  fontWeight: expanded ? 700 : 500,
+                }}
               >
                 {topic.name}
               </Typography>
-              <Typography component="span" variant="body2" color="text.secondary">
+              <Typography
+                component="span"
+                variant="caption"
+                sx={{ color: 'text.disabled' }}
+              >
                 Level {topic.level}
               </Typography>
             </span>
@@ -107,7 +114,7 @@ export function TopicSkillRow({
       <Collapse in={expanded}>
         {expanded ? (
           <div className="px-2 pb-2 pt-1">
-            <div className="rounded border border-slate-200 bg-slate-100 p-3">
+            <div className="rounded border border-slate-200 bg-slate-50 p-3">
               <TopicSkillDetails topic={topic} />
             </div>
           </div>

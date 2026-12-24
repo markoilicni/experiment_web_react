@@ -10,6 +10,7 @@ import type { DisciplineTopicGroupLink } from '@/features/disciplines/curriculum
 import { listTopics } from '@/features/topics'
 import { topicsKeys } from '@/features/topics/topics-keys'
 import { filterEffectiveTopics } from '@/features/user-topics/skill-view/effective-topics'
+import { orderTopicsForSkillView } from '@/features/user-topics/skill-view/order-topics-for-skill-view'
 import { TopicSkillRow } from '@/features/user-topics/skill-view/topic-skill-row'
 import { useSetUserTopic } from '@/features/user-topics/use-user-topic-mutations'
 
@@ -51,11 +52,13 @@ export function TopicGroupSkillPanel({
   // True while this group panel is open.
   const [expanded, setExpanded] = useState(false)
 
-  // Topics that pass maxLevel and are not excluded.
-  const effectiveTopics = filterEffectiveTopics(
-    topicsQuery.data ?? [],
-    link,
-    excludedTopicIds,
+  // Topics that pass maxLevel and are not excluded, PDP first, then lower level.
+  const effectiveTopics = orderTopicsForSkillView(
+    filterEffectiveTopics(
+      topicsQuery.data ?? [],
+      link,
+      excludedTopicIds,
+    ),
   )
 
   return (
@@ -99,7 +102,7 @@ export function TopicGroupSkillPanel({
         <div
           className={
             expanded
-              ? 'rounded border border-slate-200 bg-slate-100 p-3'
+              ? 'rounded border border-slate-200 bg-slate-50 p-3'
               : undefined
           }
         >
