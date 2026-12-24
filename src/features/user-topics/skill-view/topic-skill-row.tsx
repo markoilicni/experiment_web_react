@@ -60,7 +60,7 @@ export function TopicSkillRow({
     <div
       className={`flex flex-col gap-1 border-t border-slate-200 py-2 first:border-t-0 ${rowBackground}`}
     >
-      <div className={`flex items-start gap-1 ${expanded ? 'px-2' : ''}`}>
+      <div className="flex items-start gap-1 px-2">
         <FormControlLabel
           className="min-w-0 flex-1"
           control={
