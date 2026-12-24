@@ -11,6 +11,7 @@ import {
   useTopicBySlugQuery,
   useTopicsQuery,
 } from '@/features/topics'
+import { TopicLessonActions } from '@/features/topics/topic-lesson-actions'
 import {
   disciplineSkillPath,
   readFromDisciplineId,
@@ -95,11 +96,16 @@ export function TopicCanonicalPage() {
       <Typography variant="h4" component="h1">
         {topic.name}
       </Typography>
-      {topic.description?.trim() ? (
-        <Typography component="p" color="text.secondary">
-          {topic.description}
-        </Typography>
-      ) : null}
+      <div className="flex flex-col gap-2 md:flex-row md:items-start md:justify-between">
+        {topic.description?.trim() ? (
+          <Typography component="p" color="text.secondary" className="min-w-0">
+            {topic.description}
+          </Typography>
+        ) : (
+          <span />
+        )}
+        <TopicLessonActions topic={topic} showView={false} />
+      </div>
       <TopicCanonicalPager
         neighbors={neighbors}
         fromDisciplineId={fromDisciplineId}

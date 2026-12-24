@@ -23,6 +23,8 @@ export type {
 export { canWriteTopics } from '@/features/topics/topic-permissions'
 export { canWriteTopicContentFlags } from '@/features/topics/topic-content-flag-permissions'
 export { canWriteTopicContent } from '@/features/topics/topic-content-permissions'
+export { topicContentEditPath } from '@/features/topics/topic-content-edit-path'
+export { TopicLessonActions } from '@/features/topics/topic-lesson-actions'
 export {
   useTopicBySlugQuery,
   useTopicQuery,

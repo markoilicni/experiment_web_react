@@ -1,4 +1,3 @@
-import Button from '@mui/material/Button'
 import Checkbox from '@mui/material/Checkbox'
 import Collapse from '@mui/material/Collapse'
 import FormControlLabel from '@mui/material/FormControlLabel'
@@ -6,9 +5,7 @@ import IconButton from '@mui/material/IconButton'
 import Typography from '@mui/material/Typography'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import { useState } from 'react'
-import { Link } from 'react-router'
 import type { Topic } from '@/features/topics'
-import { topicCanonicalPath } from '@/features/topics/canonical/topic-canonical-path'
 import { TopicSkillDetails } from '@/features/user-topics/skill-view/topic-skill-details'
 
 type TopicSkillRowProps = {
@@ -30,8 +27,8 @@ type TopicSkillRowProps = {
 }
 
 /**
- * One effective topic: skill checkbox, expandable lesson, and a View link
- * to the canonical topic page.
+ * One effective topic: skill checkbox and expandable lesson.
+ * View and Edit live in the expanded body.
  * @param props - Topic, discipline return id, skill state, and write handlers.
  * @returns The topic skill row.
  */
@@ -45,8 +42,6 @@ export function TopicSkillRow({
 }: TopicSkillRowProps) {
   // Whether the lesson / comments panel is open.
   const [expanded, setExpanded] = useState(false)
-  // Canonical topic URL that remembers this discipline skill page.
-  const viewTo = topicCanonicalPath(topic.slug, disciplineId)
   // Non-PDP rows use a light yellow so they stand out from PDP topics.
   const rowBackground = topic.isPdp
     ? expanded
@@ -101,14 +96,6 @@ export function TopicSkillRow({
             </span>
           }
         />
-        <Button
-          component={Link}
-          to={viewTo}
-          size="small"
-          sx={{ mt: 0.5 }}
-        >
-          View
-        </Button>
         <IconButton
           aria-label={
             expanded
@@ -116,21 +103,22 @@ export function TopicSkillRow({
               : `Show details for ${topic.name}`
           }
           aria-expanded={expanded}
-          size="small"
           onClick={() => setExpanded((open) => !open)}
           sx={{
+            width: { xs: 48, md: 40 },
+            height: { xs: 48, md: 40 },
             transform: expanded ? 'rotate(180deg)' : 'rotate(0deg)',
             transition: 'transform 0.2s',
           }}
         >
-          <ExpandMoreIcon fontSize="small" />
+          <ExpandMoreIcon />
         </IconButton>
       </div>
       <Collapse in={expanded}>
         {expanded ? (
           <div className="px-2 pb-2 pt-1">
             <div className="rounded border border-slate-200 bg-slate-50 p-3">
-              <TopicSkillDetails topic={topic} />
+              <TopicSkillDetails topic={topic} disciplineId={disciplineId} />
             </div>
           </div>
         ) : null}
