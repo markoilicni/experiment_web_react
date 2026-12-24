@@ -21,3 +21,9 @@ export {
   topicMatchesLink,
 } from '@/features/user-topics/skill-view/effective-topics'
 export { orderTopicsForSkillView } from '@/features/user-topics/skill-view/order-topics-for-skill-view'
+export {
+  emptySkillTopicFilter,
+  filterSkillTopics,
+  isSkillTopicFilterActive,
+  skillGroupTopicsForView,
+} from '@/features/user-topics/skill-view/skill-topic-filter'
