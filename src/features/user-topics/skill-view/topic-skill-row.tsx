@@ -47,12 +47,18 @@ export function TopicSkillRow({
   const [expanded, setExpanded] = useState(false)
   // Canonical topic URL that remembers this discipline skill page.
   const viewTo = topicCanonicalPath(topic.slug, disciplineId)
+  // Non-PDP rows use a light yellow so they stand out from PDP topics.
+  const rowBackground = topic.isPdp
+    ? expanded
+      ? 'bg-slate-100'
+      : ''
+    : expanded
+      ? 'bg-amber-100'
+      : 'bg-amber-50'
 
   return (
     <div
-      className={`flex flex-col gap-1 border-t border-slate-200 py-2 first:border-t-0 ${
-        expanded ? 'bg-slate-100' : ''
-      }`}
+      className={`flex flex-col gap-1 border-t border-slate-200 py-2 first:border-t-0 ${rowBackground}`}
     >
       <div className={`flex items-start gap-1 ${expanded ? 'px-2' : ''}`}>
         <FormControlLabel
