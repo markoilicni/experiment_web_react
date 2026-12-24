@@ -83,6 +83,15 @@ export function TopicSkillRow({
               >
                 Level {topic.level}
               </Typography>
+              {topic.isPdp ? (
+                <Typography
+                  component="span"
+                  variant="caption"
+                  sx={{ color: 'text.disabled' }}
+                >
+                  PDP
+                </Typography>
+              ) : null}
             </span>
           }
         />
